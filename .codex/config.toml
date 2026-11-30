@@ -3,3 +3,15 @@ url = "https://mcp.context7.com/mcp/oauth"
 
 [mcp_servers.engram]
 url = "https://mcp.getengram.app/mcp"
+
+[mcp_servers.singlestore]
+enabled = true
+startup_timeout_sec = 300
+command = 'C:\Users\USUARIO\.local\bin\uvx.exe'
+args = ["--with", "mcp<2", "singlestore-mcp-server", "start"]
+
+[mcp_servers.singlestore.tools.workspace_groups_info]
+approval_mode = "approve"
+
+[mcp_servers.singlestore.tools.run_sql]
+approval_mode = "approve"
