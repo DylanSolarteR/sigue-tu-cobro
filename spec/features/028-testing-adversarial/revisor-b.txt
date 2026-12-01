@@ -1,0 +1,205 @@
+    +294 lines (ctrl+t to view transcript)
+
+• Ran $p='src/server/restore/historical.ts'; $i=0; Get-Content -LiteralPath $p -Encoding utf8 | ForEach-Object { $i++; "${i}:$_" }
+  └ 1:import { createHash } from "node:crypto";
+    2:import { z } from "zod";
+    3:import { billingDateSchema, calendarDateToCivil, parseBillingDateForCalendar } from "../../lib/billing-date";
+    +234 lines (ctrl+t to view transcript)
+
+• Ran $paths = @('src/actions/billing-statement.api.ts','src/actions/billing-statement.item.api.ts','src/components/dashboard/billing-statements/ActorForm.tsx','src/components/dashboard/
+  │ ItemPagination.tsx'); foreach ($p in $paths) { Write-Output "FILE $p"; $i=0; Get-Content -LiteralPath $p -Encoding utf8 | ForEach-Object { $i++; "${i}:$_" } }
+  └ FILE src/actions/billing-statement.api.ts
+    1:'use server';
+    2:
+    +402 lines (ctrl+t to view transcript)
+
+• Ran $paths = @('src/components/dashboard/Pagination.tsx','src/components/dashboard/SelectField.tsx','src/components/DatePicker.tsx','src/components/dashboard/DateField.tsx'); foreach ($p in $paths)
+  │ { Write-Output "FILE $p"; $i=0; Get-Content -LiteralPath $p -Encoding utf8 | ForEach-Object { $i++; "${i}:$_" } }
+  └ FILE src/components/dashboard/Pagination.tsx
+    1:"use client";
+    2:
+    +415 lines (ctrl+t to view transcript)
+
+• Ran node --version
+  └ v22.18.0
+
+• Ran rg -n --glob '*.ts' --glob '*.tsx' '(^|\s)(it|test|describe)(\.|\()|vitest|@playwright/test' src
+  └ src\server\tests\unit\actor-validation.test.ts:1:import { describe, expect, it, vi } from "vitest";
+    src\server\tests\unit\actor-validation.test.ts:11:describe("validación del cliente en el servidor", () => {
+    src\server\tests\unit\actor-validation.test.ts:16:  it.each([
+    +309 lines (ctrl+t to view transcript)
+
+• Ran @'
+  │ const fs = require('node:fs');
+  │ const { stripTypeScriptTypes } = require('node:module');
+  │ … +19 lines
+  └ {"n":21,"letters":"veintiun pesos"}
+    {"n":22,"letters":"veintidos pesos"}
+    {"n":23,"letters":"veintitres pesos"}
+    +13 lines (ctrl+t to view transcript)
+
+• Ran $paths = @('src/components/dashboard/actors/ActorForm.tsx','src/components/dashboard/actors/ActorList.tsx','src/components/dashboard/summary/SummaryAnalytics.tsx'); foreach ($p in $paths)
+  │ { Write-Output "FILE $p"; $i=0; Get-Content -LiteralPath $p -Encoding utf8 | ForEach-Object { $i++; "${i}:$_" } }
+  └ FILE src/components/dashboard/actors/ActorForm.tsx
+    1:"use client";
+    2:
+    +471 lines (ctrl+t to view transcript)
+
+• Ran $files = @(rg --files src | Where-Object { $_ -match '\.(test|spec)\.[tj]sx?$' }); $files | Group-Object { Split-Path -Parent $_ } | Select-Object Name,Count | Format-Table -AutoSize;
+  │ Write-Output ('TOTAL ' + $files.Count)
+  └
+    Name                      Count
+    ----                      -----
+    +8 lines (ctrl+t to view transcript)
+
+• Confirmé en ejecuciones aisladas del código de src/ que 1.5 se convierte en 15 y que mil millones produce «undefined millones pesos». También confirmé una incompatibilidad: eliminar una cuenta
+  libera sus ítems, pero deja un estado que el validador de restauración rechaza.
+
+  Corrijo un punto anterior: «Siguiente página de ítems» sí existe; el selector obsoleto es «Abrir cuenta».
+
+• Ran @'
+  │ const fs=require('node:fs');
+  │ const {stripTypeScriptTypes}=require('node:module');
+  │ … +30 lines
+  └ paidInTabB {"b":[{"id":"b","ownerId":"o","isActive":true,"status":"paid","amount":100,"extraInfo":"","payDate":"2026-01-01","showItemAmount":true,"updatedAt":"2026-12-01T01:32:09.617Z"}],"i":
+    [{"id":"i","ownerId":"o","isActive":true,"status":"paid","billing_statement_id":"b","amount":100,"updatedAt":"2026-12-01T01:32:09.617Z"}]}
+    saveNotesInTabA {"b":[{"id":"b","ownerId":"o","isActive":true,"status":"pending","amount":100,"extraInfo":"Nota
+    +2 lines (ctrl+t to view transcript)
+
+• Ran $paths = @('src/components/AuthLayout.tsx','src/components/AuthLoadingBoundary.tsx','src/components/Loading.tsx','src/components/Toaster.tsx','src/components/dashboard/summary/
+  │ StatisticsSkeleton.tsx','src/hooks/use-mobile.tsx','src/app/not-found.tsx','src/app/(dashboard)/dashboard/resumen/Statistics.tsx','src/components/SidebarDashboard.tsx'); foreach ($p in $paths)
+  │ { Write-Output "FILE $p"; $i=0; Get-Content -LiteralPath $p -Encoding utf8 | ForEach-Object { $i++; "${i}:$_" } }
+  └ FILE src/components/AuthLayout.tsx
+    1:import Link from "next/link";
+    2:import { ArrowLeft, CheckCircle2 } from "lucide-react";
+    +263 lines (ctrl+t to view transcript)
+
+• Ran $paths = @('src/components/dashboard/Skeleton.tsx','src/app/(dashboard)/dashboard/config/[[...rest]]/page.tsx','src/app/(dashboard)/dashboard/resumen/page.tsx','src/components/dashboard/
+  │ billing-statements/CreateBillingStatementForm.tsx','src/app/(dashboard)/dashboard/cuentas-cobro/editar/[id]/page.tsx','src/app/(dashboard)/dashboard/cuentas-cobro/crear/page.tsx'); foreach ($p
+  │ in $paths) { Write-Output "FILE $p"; $i=0; Get-Content -LiteralPath $p -Encoding utf8 | ForEach-Object { $i++; "${i}:$_" } }
+  └ FILE src/components/dashboard/Skeleton.tsx
+    1:import type { ReactNode } from "react";
+    2:
+    +162 lines (ctrl+t to view transcript)
+
+• Ya revisé los 57 archivos de tests. La comprobación aislada de las mutaciones también mostró que guardar notas desde un editor desactualizado puede devolver a pendiente una cuenta que otra pestaña
+  acaba de marcar como pagada.
+
+  El informe distinguirá estas comprobaciones de los hallazgos por lectura y de la cobertura ausente. No ejecuté las suites completas: no he leído su configuración ni ejecutado pruebas que acceden a
+  archivos fuera de src/.
+
+
+› <hc from="t6c">Cuando termines, entrega el informe final con IDs B-01 etc. Incluye inventario completo de tests revisados y separa los defectos de produccion de defectos de los propios tests. No
+  edites archivos ni leas otras fuentes.</hc>
+
+
+• Ran @'
+  │ const fs=require('node:fs');
+  │ const {stripTypeScriptTypes}=require('node:module');
+  │ … +8 lines
+  └ {"rejection":"NETWORK_ERROR","saving":true,"message":""}
+
+• Revisé los 57 archivos de tests, exclusivamente dentro de src/, sin editar archivos ni consultar otras fuentes.
+
+  E = comprobado ejecutando extractos de src/ en memoria, con dobles cuando correspondía. L = comprobación estática; reproducción completa pendiente del juez. No ejecuté las suites completas.
+
+  Los defectos de producción encontrados son:
+
+  • B-01 — Alta · 100% · E. La restauración rechaza estados generados por eliminar cuentas.
+    Archivo: historical.ts:172 (src/server/restore/historical.ts:172).
+    Reproducción: crear una cuenta pendiente de $100 con un ítem; eliminarla; pasar la instantánea resultante a parseV2Data. Esperado: aceptar ese estado legítimo. Observado: la cuenta inactiva
+    conserva amount=100, pero sus ítems quedan desvinculados; devuelve «El importe de una cuenta no coincide con sus ítems activos». Esto también bloquea apply al validar su respaldo previo en
+    cli.ts:109 (src/server/restore/cli.ts:109).
+
+  • B-02 — Alta · 100% · E. Los decimales se convierten silenciosamente en otros importes.
+    Archivo: MoneyInput.tsx:42 (src/components/dashboard/MoneyInput.tsx:42).
+    Reproducción: pegar 1.5 en Valor y crear el ítem. Esperado: rechazar la fracción, dado el contrato de importes enteros. Observado: produce "15", sin error; las validaciones posteriores aceptan
+    $15. También 1.00 → 100 y 1..2 → 12. El test existente comprueba letras y miles bien formados, pero omite estos casos.
+
+  • B-03 — Alta · 99% · E. Guardar notas desde una pestaña antigua revierte un pago.
+    Archivo: billing-statement.ts:180 (src/server/api/routers/billing-statement.ts:180).
+    Reproducción: A abre una cuenta pendiente; B la marca pagada; A cambia únicamente Información adicional y guarda. Esperado: conservar el pago o informar un conflicto. Observado: A envía su estado
+    antiguo; la cuenta vuelve a pending y sus ítems a added. Comprobado ejecutando ambas mutaciones secuencialmente sobre un doble con estado.
+
+  • B-04 — Alta · 99% · L. El PDF puede mezclar un total antiguo con conceptos actuales.
+    Archivo: generatePDF.tsx:201 (src/components/generatePDF.tsx:201).
+    Reproducción: A carga el listado con una cuenta de $100; B cambia su único ítem a $200; A descarga el PDF sin recargar. Esperado: encabezado y conceptos de una versión consistente. Observado por
+    el flujo: solo se consultan los ítems; el encabezado conserva data.amount=100 y el concepto llega con $200. Las pruebas de refresco mantienen fija la cuenta y no cubren este caso.
+
+  • B-05 — Media · 100% · E. Importes permitidos generan “undefined” en letras.
+    Archivo: numeroALetras.ts:33 (src/lib/numeroALetras.ts:33).
+    Reproducción: ejecutar convertirNumeroALetras(1000000000) o descargar una cuenta de ese valor, permitido por el servidor. Esperado: «mil millones de pesos». Observado: «undefined millones pesos».
+    También falla 2147483647. Los tests solo llegan a 1000.
+
+  • B-06 — Media · 100% · L. Se aceptan nombres y documentos visualmente vacíos.
+    Archivo: actor.ts:9 (src/server/api/routers/actor.ts:9), documento en línea 13; se repite en actualizaciones y acciones.
+    Reproducción: crear cliente con name="   ", docNumber="     ", docType="CC" y type="client". Esperado: errores de campos vacíos. Observado por validación: ambas longitudes cumplen y llegan a
+    inserción. Además, estos actores son incompatibles con el validador de restauración, que exige texto no vacío tras trim().
+
+  • B-07 — Media · 95% · L. Eliminar un cliente deja sus pendientes sin acceso desde la interfaz.
+    Archivo: actor.ts:119 (src/server/api/routers/actor.ts:119).
+    Reproducción: crear un cliente con un ítem pendiente; eliminar el cliente; recargar Ítems y Crear cuenta. Esperado: proteger esos pendientes o proporcionar recuperación/reasignación. Observado por
+    el flujo: el cliente desaparece de los selectores, el ítem sigue activo y crear una cuenta exige cliente activo. No hay operación de reactivación o reasignación en estos routers.
+
+  • B-08 — Media · 100% · E. Una petición rechazada deja bloqueado el editor del ítem.
+    Archivo: UpdateBillingStatementForm.tsx:241 (src/components/dashboard/billing-statements/UpdateBillingStatementForm.tsx:241).
+    Reproducción: editar un ítem y hacer que la petición rechace su promesa —por ejemplo, desconectando la red—. Esperado: mensaje de error y posibilidad de reintentar. Observado: la excepción salta
+    sobre setSaving(false); queda saving=true, sin mensaje. Comprobado con rechazo NETWORK_ERROR. Hay el mismo patrón en operaciones de ItemsManager.
+
+  En los propios tests encontré estos defectos:
+
+  • B-09 — Media · 100% · L. Rendimiento y volumen buscan un control inexistente.
+    Archivos: performance.spec.ts:33 (src/app/tests/e2e/performance.spec.ts:33) y volume.spec.ts:45 (src/app/tests/e2e/volume.spec.ts:45).
+    Reproducción: ejecutar esos escenarios hasta abrir el editor. Esperado: encontrar el botón y continuar verificando edición/rendimiento. Observado por contraste con el componente: buscan /Abrir
+    cuenta/; el nombre accesible actual es Editar cuenta de …. Terminarán esperando el selector sin alcanzar las comprobaciones posteriores.
+
+  • B-10 — Media · 100% · L. La prueba del PDF de 100 conceptos espera una navegación obsoleta.
+    Archivo: volume.spec.ts:20 (src/app/tests/e2e/volume.spec.ts:20).
+    Reproducción: ejecutar el primer escenario y crear la cuenta con los 100 conceptos. Esperado: continuar hasta descargar y verificar el PDF multipágina. Observado por el código: exige URL /editar/,
+    pero la creación navega a /dashboard/cuentas-cobro; la prueba falla antes de generar el PDF.
+
+  La cobertura ausente o incapaz de detectar regresiones queda separada de los bugs anteriores:
+
+  • B-11 — Media · 100% · L. Las pruebas de validación admiten falsos positivos por contexto inválido.
+    Archivo: billing-router-validation.test.ts:16 (src/server/tests/unit/billing-router-validation.test.ts:16), también líneas 21 y 25.
+    Reproducción: usar esos mismos callers creados con {} y enviar una entrada válida. Esperado: distinguir un rechazo de validación de un fallo del handler. Observado por el flujo: también rechaza
+    por falta de ctx.user/ctx.db, satisfaciendo el mismo rejects.toThrow(). Una regresión que dejara pasar entradas inválidas podría seguir verde. No demuestra que la validación actual esté rota.
+
+  • B-12 — Alta · 100% · cobertura ausente. No se verifican concurrencia y rollback sobre la base real.
+    Referencia: billing-transitions.test.ts:25 (src/server/tests/unit/billing-transitions.test.ts:25).
+    Reproducción pendiente: dos creaciones simultáneas con el mismo ítem; dos ediciones de ítems de la misma cuenta; fallo después de insertar la cuenta y antes de vincular ítems. Esperado: una sola
+    asignación, total consistente y rollback íntegro. Observado en la suite: transaction ejecuta directamente el callback sobre dobles; no comprueba aislamiento, bloqueos efectivos ni reversión
+    persistida. No afirmo un fallo concreto del motor.
+
+  Inventario completo revisado; cada nombre corresponde al directorio indicado:
+
+  • src/server/tests/unit/ — 9:
+    actor-ownership.test.ts, actor-validation.test.ts, auth.test.ts, billing-domain.test.ts, billing-router-validation.test.ts, billing-transitions.test.ts, historical-restore.test.ts, restore-
+    artifacts.test.ts, restore-transaction.test.ts.
+
+  • src/app/tests/unit/ — 12:
+    actor-validation.test.ts, billing-actions.test.ts, billing-date.test.ts, billing-details.test.ts, dashboard-statistics.test.ts, dashboard-summary.test.tsx, e2e-isolation.test.ts, navbar-
+    ssr.test.tsx, numeroALetras.test.ts, summary-analytics.test.ts, update-statement-status.test.ts, use-mobile.test.tsx.
+
+  • src/app/tests/components/ — 28:
+    actor-directory-form-links.test.tsx, actor-directory.test.tsx, actor-forms.test.tsx, actor-list.test.tsx, actor-page-links.test.tsx, auth-layout.test.tsx, auth-loading.test.tsx, billing-list-pdf-
+    refresh.test.tsx, billing-list.test.tsx, billing-pages.test.tsx, create-statement.test.tsx, dashboard-navigation.test.tsx, dashboard-summary.test.tsx, date-picker.test.tsx, edit-
+    statement.test.tsx, items-manager.test.tsx, landing.test.tsx, list-skeleton.test.tsx, loading.test.tsx, money-input.test.tsx, not-found.test.tsx, pagination.test.tsx, pdf-loading.test.tsx, select-
+    field.test.tsx, settings-page.test.tsx, statistics-skeleton.test.tsx, summary-analytics.test.tsx, toaster.test.tsx.
+
+  • src/app/tests/integration/ — 2:
+    billing-pdf.test.tsx, historical-pdf.test.tsx.
+
+  • src/app/tests/e2e/ — 6:
+    application.spec.ts, landing.spec.ts, not-found.spec.ts, pagination.spec.ts, performance.spec.ts, volume.spec.ts. También revisados fixtures.ts y los cinco archivos de harness/.
+
+  Límites: ningún archivo de tests identificado quedó sin leer. Quedaron sin verificar la ejecución completa, el comportamiento real de SingleStore/Clerk, el script externo invocado por e2e-
+  isolation.test.ts:21, los datos históricos externos opcionales y el renderizado visual de PDFs. No consulté su configuración ni esos archivos externos.
+
+  Worked for 8m 11s • 8:35 PM
+
+
+› Ask Codex to do anything
+
+  GPT-6.1-Sol high · C:\Dev\SigueTuCobro\sigue-tu-cobro\.worktrees\revision-b · Revisar pruebas de src
+  ← for agents · ? for shortcuts                                                                                                                                               ⚠ 1 warning · f2 to view

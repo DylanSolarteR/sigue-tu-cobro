@@ -1,10 +1,14 @@
 "use client";
 
+import { PendingItemsSkeleton } from "@/components/dashboard/Skeleton";
 import SelectField from "@/components/dashboard/SelectField";
-import ItemPagination, { ITEM_PAGE_SIZE } from "@/components/dashboard/ItemPagination";
+import ItemPagination, {
+  ITEM_PAGE_SIZE,
+} from "@/components/dashboard/ItemPagination";
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { ChevronDown } from "lucide-react";
 import MoneyInput from "@/components/dashboard/MoneyInput";
 import {
@@ -27,22 +31,34 @@ export default function ItemsManager({ clients }: { clients: Actor[] }) {
   const [message, setMessage] = useState("");
   const sequence = useRef(0);
   const selectedClient = useRef("");
+  const loadedClient = useRef("");
 
   async function load(clientId: string) {
     const request = ++sequence.current;
-    setItems([]);
+    const changing = loadedClient.current !== clientId;
+    loadedClient.current = clientId;
+    if (changing) setItems([]);
     setLoadFailed(false);
     if (!clientId) {
       setLoading(false);
       return;
     }
-    setLoading(true);
-    const result = await getPendingItemsByClient(clientId);
-    if (request !== sequence.current) return;
-    setItems(result.data ?? []);
-    setLoadFailed(!result.success);
-    if (!result.success) setMessage(result.message);
-    setLoading(false);
+    setLoading(changing || !items.length);
+    try {
+      const result = await getPendingItemsByClient(clientId);
+      if (request !== sequence.current) return;
+      setItems(result.data ?? []);
+      setLoadFailed(!result.success);
+      if (!result.success) setMessage(result.message);
+      if (!result.success) toast.error(result.message);
+    } catch {
+      if (request === sequence.current) {
+        setLoadFailed(true);
+        setMessage("No se pudieron cargar los pendientes. Reintenta la carga.");
+      }
+    } finally {
+      if (request === sequence.current) setLoading(false);
+    }
   }
 
   async function create(event: React.FormEvent<HTMLFormElement>) {
@@ -60,14 +76,26 @@ export default function ItemsManager({ clients }: { clients: Actor[] }) {
       return;
     }
     setSaving(true);
-    const result = await createPendingItem(client, description, Number(amount));
-    setMessage(result.message);
-    if (result.success) {
-      setDescription("");
-      setAmount("");
-      await load(client);
+    try {
+      const result = await createPendingItem(
+        client,
+        description,
+        Number(amount),
+      );
+      setMessage(result.message);
+      if (result.success) toast.success(result.message);
+      else toast.error(result.message);
+      if (result.success) {
+        setDescription("");
+        setAmount("");
+        await load(client);
+      }
+    } catch {
+      setMessage("No se pudo guardar el cambio. Intenta de nuevo.");
+      toast.error("No se pudo guardar el cambio. Intenta de nuevo.");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   }
 
   const clientName = clients.find((actor) => actor.id === client)?.name;
@@ -75,8 +103,14 @@ export default function ItemsManager({ clients }: { clients: Actor[] }) {
   const fieldClass =
     "input min-h-12 w-full rounded-2xl border border-stc-border bg-stc-field text-base text-stc-text outline-none hover:border-stc-focus focus:border-stc-focus";
   const [page, setPage] = useState(0);
-  const safePage = Math.min(page, Math.max(0, Math.ceil(items.length / ITEM_PAGE_SIZE) - 1));
-  const visibleItems = items.slice(safePage * ITEM_PAGE_SIZE, (safePage + 1) * ITEM_PAGE_SIZE);
+  const safePage = Math.min(
+    page,
+    Math.max(0, Math.ceil(items.length / ITEM_PAGE_SIZE) - 1),
+  );
+  const visibleItems = items.slice(
+    safePage * ITEM_PAGE_SIZE,
+    (safePage + 1) * ITEM_PAGE_SIZE,
+  );
   const buttonClass =
     "min-h-11 rounded-xl border border-stc-border px-4 font-medium text-stc-text outline-none hover:bg-stc-hover focus-visible:border-stc-focus disabled:cursor-not-allowed disabled:opacity-50";
 
@@ -95,12 +129,32 @@ export default function ItemsManager({ clients }: { clients: Actor[] }) {
             <label htmlFor="item-client" className="font-medium">
               Cliente
             </label>
-            <SelectField id="item-client" value={client} disabled={saving} placeholder="Selecciona un cliente" searchable searchLabel="Buscar cliente" onChange={(id) => { selectedClient.current = id; setPage(0); setClient(id); setMessage(""); void load(id); }} options={[{ value: "", label: "Selecciona un cliente" }, ...clients.flatMap((actor) => actor.id ? [{ value: actor.id, label: actor.name }] : [])]} />
+            <SelectField
+              id="item-client"
+              value={client}
+              disabled={saving}
+              placeholder="Selecciona un cliente"
+              searchable
+              searchLabel="Buscar cliente"
+              onChange={(id) => {
+                selectedClient.current = id;
+                setPage(0);
+                setClient(id);
+                setMessage("");
+                void load(id);
+              }}
+              options={[
+                { value: "", label: "Selecciona un cliente" },
+                ...clients.flatMap((actor) =>
+                  actor.id ? [{ value: actor.id, label: actor.name }] : [],
+                ),
+              ]}
+            />
             {clients.length === 0 && (
               <p className="text-stc-label text-stc-muted leading-6">
                 Crea un cliente antes de registrar ítems.{" "}
                 <Link
-                  className="text-stc-accent focus-visible:outline-stc-focus inline-block min-h-11 content-center rounded-md font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-2"
+                  className="text-stc-accent focus-visible:outline-stc-focus inline-block min-h-11 content-center rounded-md font-medium underline underline-offset-4 focus-visible:outline focus-visible:outline-1"
                   href="/dashboard/clientes/crear"
                 >
                   Crear cliente
@@ -161,42 +215,23 @@ export default function ItemsManager({ clients }: { clients: Actor[] }) {
           </form>
         </div>
 
-        <section aria-live="polite" className="space-y-stc-group border-stc-border bg-stc-bg min-w-0 rounded-2xl border p-4 sm:p-6 lg:col-start-2 lg:row-start-2">
+        <section
+          aria-live="polite"
+          className="space-y-stc-group border-stc-border bg-stc-bg min-w-0 rounded-2xl border p-4 sm:p-6 lg:col-start-2 lg:row-start-2"
+        >
           <div>
             <h2 className="text-lg font-semibold">Pendientes del cliente</h2>
+
             <p className="text-stc-label text-stc-muted mt-1 leading-6">
               Consulta, edita o elimina los conceptos pendientes.
             </p>
           </div>
-          {client && !loading && !loadFailed && (
-            <div className="border-stc-border flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 border-b pb-4">
-              <div className="min-w-0">
-                <p className="font-medium break-words">{clientName}</p>
-                <p className="text-stc-label text-stc-muted">
-                  {items.length} {items.length === 1 ? "ítem" : "ítems"}
-                </p>
-              </div>
-              <p className="font-semibold tabular-nums">
-                <span className="text-stc-label text-stc-muted mr-2 font-normal">
-                  Total
-                </span>
-                ${new Intl.NumberFormat("es-CO").format(total)}
-              </p>
-            </div>
-          )}
           {!client ? (
             <p className="border-stc-border text-stc-label text-stc-muted rounded-2xl border px-5 py-6 leading-6">
               Selecciona un cliente para ver sus ítems pendientes.
             </p>
           ) : loading ? (
-            <div
-              role="status"
-              aria-label="Cargando items pendientes"
-              className="space-y-2"
-            >
-              <div className="skeleton rounded h-32 w-full" />
-              <div className="skeleton rounded h-32 w-full" />
-            </div>
+            <PendingItemsSkeleton label="Cargando items pendientes" />
           ) : loadFailed ? (
             <button
               className={buttonClass}
@@ -209,24 +244,59 @@ export default function ItemsManager({ clients }: { clients: Actor[] }) {
               Reintentar carga
             </button>
           ) : items.length ? (
-            <ItemPagination count={items.length} page={safePage} onChange={setPage} disabled={saving}>
-            <ul className="space-y-3">
-              {visibleItems.map((item) => (
-                <li key={item.id}>
-                  <PendingItem
-                    item={item}
-                    onChange={async () => {
-                      if (selectedClient.current === client) await load(client);
-                    }}
-                  />
-                </li>
-              ))}
-            </ul>
+            <ItemPagination
+              count={items.length}
+              page={safePage}
+              onChange={setPage}
+              disabled={saving}
+            >
+              <ul className="space-y-3">
+                {visibleItems.map((item) => (
+                  <li key={item.id}>
+                    <PendingItem
+                      item={item}
+                      onChange={async () => {
+                        if (selectedClient.current === client)
+                          await load(client);
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
             </ItemPagination>
           ) : (
             <p className="border-stc-border text-stc-label text-stc-muted rounded-2xl border px-5 py-6 leading-6">
               Este cliente no tiene ítems pendientes.
             </p>
+          )}
+          {client && (
+            <footer
+              role="group"
+              className="border-stc-border flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between"
+              aria-label="Preparar cuenta de cobro"
+            >
+              <div>
+                <p className="font-medium">{clientName}</p>
+                <p className="text-stc-muted text-sm">
+                  <span>{items.length} ítems</span> ·{" "}
+                  <span>${new Intl.NumberFormat("es-CO").format(total)}</span>
+                </p>
+                <p className="text-stc-muted mt-1 text-sm">
+                  Elige los conceptos en el siguiente paso.
+                </p>
+              </div>
+              <Link
+                aria-disabled={loading}
+                tabIndex={loading ? -1 : undefined}
+                onClick={(event) => {
+                  if (loading) event.preventDefault();
+                }}
+                href={`/dashboard/cuentas-cobro/crear?client_id=${encodeURIComponent(client)}`}
+                className="btn min-h-11 w-full rounded-xl border sm:w-auto"
+              >
+                Crear cuenta de cobro
+              </Link>
+            </footer>
           )}
         </section>
       </div>
@@ -261,22 +331,38 @@ function PendingItem({
       return;
     }
     setBusy(true);
-    const result = await updateBillingStatementItem(
-      item.id,
-      description,
-      value,
-    );
-    setMessage(result.message);
-    if (result.success) await onChange();
-    setBusy(false);
+    try {
+      const result = await updateBillingStatementItem(
+        item.id,
+        description,
+        value,
+      );
+      setMessage(result.message);
+      if (result.success) toast.success(result.message);
+      else toast.error(result.message);
+      if (result.success) await onChange();
+    } catch {
+      setMessage("No se pudo guardar el cambio. Intenta de nuevo.");
+      toast.error("No se pudo guardar el cambio. Intenta de nuevo.");
+    } finally {
+      setBusy(false);
+    }
   }
   async function remove() {
     if (!item.id) return;
     setBusy(true);
-    const result = await deleteBillingStatementItem(item.id);
-    setMessage(result.message);
-    if (result.success) await onChange();
-    setBusy(false);
+    try {
+      const result = await deleteBillingStatementItem(item.id);
+      setMessage(result.message);
+      if (result.success) toast.success(result.message);
+      else toast.error(result.message);
+      if (result.success) await onChange();
+    } catch {
+      setMessage("No se pudo guardar el cambio. Intenta de nuevo.");
+      toast.error("No se pudo guardar el cambio. Intenta de nuevo.");
+    } finally {
+      setBusy(false);
+    }
     setConfirming(false);
   }
   const fieldClass =
@@ -365,7 +451,7 @@ function PendingItem({
             {confirming ? (
               <>
                 <button
-                  className="min-h-11 rounded-xl border border-[var(--color-stc-danger)] px-4 font-medium text-[var(--color-stc-danger)] outline-none hover:bg-[var(--color-stc-danger-surface)] focus-visible:border-stc-focus"
+                  className="focus-visible:border-stc-focus min-h-11 rounded-xl border border-[var(--color-stc-danger)] px-4 font-medium text-[var(--color-stc-danger)] outline-none hover:bg-[var(--color-stc-danger-surface)]"
                   type="button"
                   disabled={busy}
                   onClick={() => void remove()}

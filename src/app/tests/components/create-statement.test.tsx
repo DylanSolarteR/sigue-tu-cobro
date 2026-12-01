@@ -26,7 +26,7 @@ it("permite seleccionar ítems del cliente y abre la cuenta creada", async () =>
   fireEvent.click(await screen.findByLabelText(/Servicio/));
   fireEvent.click(screen.getByRole("button", { name: "Crear cuenta de cobro" }));
   await waitFor(() => expect(mocks.create).toHaveBeenCalledWith(expect.objectContaining({ client_id: "c1", creditor_id: "a1", item_ids: ["i1"] })));
-  await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/dashboard/cuentas-cobro/editar/b1"));
+  await waitFor(() => expect(mocks.push).toHaveBeenCalledWith("/dashboard/cuentas-cobro"));
 });
 
 it("mantiene deshabilitada la creación hasta seleccionar un ítem pendiente", async () => {
@@ -142,4 +142,23 @@ it("conserva selección y total de conceptos entre páginas", async () => {
   expect((screen.getByLabelText<HTMLInputElement>(/^Concepto 1 /)).checked).toBe(true);
   fireEvent.click(screen.getByRole("button", { name: "Crear cuenta de cobro" }));
   await waitFor(() => expect(mocks.create).toHaveBeenCalledWith(expect.objectContaining({ item_ids: ["i0", "i25"] })));
+});
+
+it("preselecciona el cliente recibido y carga sin seleccionar conceptos", async () => {
+  mocks.pending.mockResolvedValue({ success: true, data: [{ id: "i1", desc: "Servicio", amount: 500 }] });
+  render(<ActorForm initialClientId="c1" clientsList={[{ id: "c1", name: "Cliente", docType: "CC", docNumber: "1" }]} creditorsList={[]} />);
+  expect((await screen.findByLabelText<HTMLInputElement>(/Servicio/)).checked).toBe(false);
+  expect(mocks.pending).toHaveBeenCalledWith("c1");
+});
+it("env?a la preferencia de ocultar valores desde la creaci?n", async () => {
+  mocks.pending.mockResolvedValue({ success: true, data: [{ id: "i1", desc: "Servicio", amount: 500 }] });
+  mocks.create.mockResolvedValue({ success: true, data: { id: "b1" } });
+  const actor = { id: "c1", name: "Cliente", docType: "CC" as const, docNumber: "1" };
+  render(<ActorForm clientsList={[actor]} creditorsList={[{ ...actor, id: "a1", name: "Acreedor" }]} />);
+  selectOption("Cliente", "c1"); selectOption("Acreedor", "a1");
+  fireEvent.click(await screen.findByLabelText(/Servicio/));
+  const checkbox = screen.getByLabelText<HTMLInputElement>("Mostrar el valor de cada \u00edtem en el PDF");
+  expect(checkbox.checked).toBe(true); fireEvent.click(checkbox);
+  fireEvent.click(screen.getByRole("button", { name: "Crear cuenta de cobro" }));
+  await waitFor(() => expect(mocks.create).toHaveBeenCalledWith(expect.objectContaining({ showItemAmount: false })));
 });

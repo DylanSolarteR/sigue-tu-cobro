@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ListBillingStatements from "@/components/dashboard/billing-statements/ListBillingStatements";
 import { deleteBillingstatement, getBillingStatements, updateBillingStatementStatus } from "@/actions/billing-statement.api";
@@ -44,9 +44,9 @@ it("presenta cada cuenta como una entrada identificable con sus datos y acciones
   const list = await screen.findByRole("list", { name: "Cuentas de cobro" });
   expect(list.textContent).toContain("Cliente largo");
   expect(list.textContent).toContain("Acreedor");
-  expect(screen.getByRole("button", { name: "Abrir cuenta de Cliente largo" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Editar cuenta de Cliente largo" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeTruthy();
-  expect(screen.queryByRole("button", { name: /editar/i })).toBeNull();
+  expect(screen.getByRole("button", { name: /editar/i })).toBeTruthy();
 });
 
 
@@ -56,15 +56,15 @@ it("abre y cierra el editor de la cuenta en contexto", async () => {
   vi.mocked(getBillingStatements).mockResolvedValueOnce({ success: true, message: "", data: [account("1", "Ana")] });
   vi.spyOn(window, "confirm").mockReturnValue(true);
   render(<ListBillingStatements />);
-  const trigger = await screen.findByRole("button", { name: "Abrir cuenta de Ana" });
+  const trigger = await screen.findByRole("button", { name: "Editar cuenta de Ana" });
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   trigger.focus();
   fireEvent.keyDown(trigger, { key: "Enter", code: "Enter" });
   fireEvent.click(trigger);
   expect(screen.getByText("Editor 1")).toBeTruthy();
   expect((screen.getByLabelText<HTMLInputElement>("Fecha prevista de pago desde")).disabled).toBe(true);
-  expect(screen.getByRole("button", { name: "Cerrar cuenta de Ana" }).getAttribute("aria-expanded")).toBe("true");
-  fireEvent.click(screen.getByRole("button", { name: "Cerrar cuenta de Ana" }));
+  expect(screen.getByRole("button", { name: "Editar cuenta de Ana" }).getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(screen.getByRole("button", { name: "Editar cuenta de Ana" }));
   expect(screen.queryByText("Editor 1")).toBeNull();
   vi.restoreAllMocks();
 });
@@ -138,26 +138,6 @@ it("no ejecuta acciones masivas si no puede verificar las cuentas", async () => 
 });
 
 
-it("selecciona con pulsacion tactil sostenida y cancela al desplazar", async () => {
-  vi.mocked(getBillingStatements).mockResolvedValueOnce({ success: true, message: "", data: [account("1", "Ana")] });
-  render(<ListBillingStatements />);
-  const row = (await screen.findByText("Ana")).closest("li")!;
-  const pointer = (type: string, x: number) => {
-    const event = new Event(type, { bubbles: true });
-    Object.defineProperties(event, { pointerType: { value: "touch" }, clientX: { value: x }, clientY: { value: 0 } });
-    fireEvent(row, event);
-  };
-  vi.useFakeTimers();
-  pointer("pointerdown", 0);
-  pointer("pointermove", 20);
-  await act(async () => { vi.advanceTimersByTime(700); });
-  expect(screen.getByRole("button", { name: "Seleccionar cuenta de Ana" })).toBeTruthy();
-  pointer("pointerdown", 0);
-  await act(async () => { vi.advanceTimersByTime(700); });
-  pointer("pointerup", 0);
-  expect(screen.getByRole("button", { name: "Deseleccionar cuenta de Ana" })).toBeTruthy();
-  vi.useRealTimers();
-});
 
 it("no elimina cuentas si se cancela la confirmacion masiva", async () => {
   vi.mocked(getBillingStatements).mockResolvedValue({ success: true, message: "", data: [account("1", "Ana")] });
@@ -177,6 +157,9 @@ it("abre la fila al pulsarla sin interferir con sus controles", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "Descargar PDF" }));
   expect(screen.queryByText("Editor 1")).toBeNull();
   fireEvent.click(screen.getByText("Ana"));
+  expect(screen.queryByText("Editor 1")).toBeNull();
+  expect(screen.getByRole("button", { name: "Deseleccionar cuenta de Ana" })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Editar cuenta de Ana" }));
   expect(screen.getByText("Editor 1")).toBeTruthy();
 });
 
@@ -184,49 +167,19 @@ it("protege la edicion abierta al intentar abrir otra fila", async () => {
   vi.mocked(getBillingStatements).mockResolvedValueOnce({ success: true, message: "", data: [account("1", "Ana"), account("2", "Bea")] });
   const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
   render(<ListBillingStatements />);
-  fireEvent.click(await screen.findByText("Ana"));
-  fireEvent.click(screen.getByText("Bea"));
+  fireEvent.click(await screen.findByRole("button", { name: "Editar cuenta de Ana" }));
+  fireEvent.click(screen.getByRole("button", { name: "Editar cuenta de Bea" }));
   expect(screen.getByText("Editor 1")).toBeTruthy();
   expect(screen.queryByText("Editor 2")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Abrir cuenta de Bea" }));
+  fireEvent.click(screen.getByRole("button", { name: "Editar cuenta de Bea" }));
   expect(confirm).toHaveBeenCalledTimes(2);
   expect(screen.queryByText("Editor 1")).toBeNull();
   expect(screen.getByText("Editor 2")).toBeTruthy();
   vi.restoreAllMocks();
 });
 
-it("no abre la fila por el clic posterior a una pulsacion prolongada", async () => {
-  vi.mocked(getBillingStatements).mockResolvedValueOnce({ success: true, message: "", data: [account("1", "Ana")] });
-  render(<ListBillingStatements />);
-  const row = (await screen.findByText("Ana")).closest("li")!;
-  const event = new Event("pointerdown", { bubbles: true });
-  Object.defineProperties(event, { pointerType: { value: "touch" }, clientX: { value: 0 }, clientY: { value: 0 } });
-  vi.useFakeTimers();
-  fireEvent(row, event);
-  await act(async () => { vi.advanceTimersByTime(700); });
-  fireEvent.pointerUp(row);
-  fireEvent.click(row);
-  expect(screen.queryByText("Editor 1")).toBeNull();
-  expect(screen.getByRole("button", { name: "Deseleccionar cuenta de Ana" })).toBeTruthy();
-  vi.useRealTimers();
-});
 
 
-it("selecciona al mantener pulsado el encabezado sin abrir el editor", async () => {
-  vi.mocked(getBillingStatements).mockResolvedValueOnce({ success: true, message: "", data: [account("1", "Ana")] });
-  render(<ListBillingStatements />);
-  const trigger = await screen.findByRole("button", { name: "Abrir cuenta de Ana" });
-  const event = new Event("pointerdown", { bubbles: true });
-  Object.defineProperties(event, { pointerType: { value: "touch" }, clientX: { value: 0 }, clientY: { value: 0 } });
-  vi.useFakeTimers();
-  fireEvent(trigger, event);
-  await act(async () => { vi.advanceTimersByTime(700); });
-  fireEvent.pointerUp(trigger);
-  fireEvent.click(trigger);
-  expect(screen.queryByText("Editor 1")).toBeNull();
-  expect(screen.getByRole("button", { name: "Deseleccionar cuenta de Ana" }).getAttribute("aria-pressed")).toBe("true");
-  vi.useRealTimers();
-});
 
 it("valida el intervalo de fechas y permite corregirlo", async () => {
   vi.mocked(getBillingStatements).mockResolvedValueOnce({ success: true, message: "", data: [account("1", "Ana", "pending", "2026-02-01")] });

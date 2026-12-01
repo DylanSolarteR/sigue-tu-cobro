@@ -1,7 +1,7 @@
 import { getClients, getCreditors } from "@/actions/actor.api";
 import ActorForm from "./ActorForm";
 
-async function CreateBillingStatementForm() {
+async function CreateBillingStatementForm({ initialClientId = "" }: { initialClientId?: string }) {
   const clientsList = await getClients();
   const creditorsList = await getCreditors();
 
@@ -16,7 +16,7 @@ async function CreateBillingStatementForm() {
             Selecciona los datos y conceptos de esta cuenta.
           </p>
         </div>
-        <ActorForm clientsList={clientsList} creditorsList={creditorsList} />
+        <ActorForm initialClientId={initialClientId} clientsList={clientsList} creditorsList={creditorsList} />
       </div>
     </section>
   );

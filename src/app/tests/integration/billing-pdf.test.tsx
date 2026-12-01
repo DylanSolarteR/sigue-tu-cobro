@@ -3,21 +3,47 @@ import { inflateSync } from "node:zlib";
 import { expect, it, vi } from "vitest";
 import { BillingStatementPDF } from "../../../components/generatePDF";
 
-vi.mock("@/actions/billing-statement.item.api", () => ({
-  getBillingStatementItems: vi.fn(),
+vi.mock("@/actions/billing-statement.api", () => ({
+  getBillingStatementDetails: vi.fn(),
 }));
 
 it("genera un documento PDF real a partir de una cuenta y sus conceptos", async () => {
-  const client = { name: "Empresa Ejemplo", docType: "NIT" as const, docNumber: "12345" };
-  const creditor = { name: "Persona Ejemplo", docType: "CC" as const, docNumber: "98765" };
-  const account = {
-    id: "cuenta-1", client_id: "cliente-1", creditor_id: "acreedor-1",
-    client, creditor, amount: 125000, showItemAmount: true, status: "pending",
-    payDate: "2026-01-01", extraInfo: "Información adicional",
+  const client = {
+    name: "Empresa Ejemplo",
+    docType: "NIT" as const,
+    docNumber: "12345",
   };
-  const items = [{ id: "item-1", billing_statement_id: "cuenta-1", client_id: "cliente-1", status: "added" as const, desc: "Servicio de diseño", amount: 125000 }];
+  const creditor = {
+    name: "Persona Ejemplo",
+    docType: "CC" as const,
+    docNumber: "98765",
+  };
+  const account = {
+    id: "cuenta-1",
+    client_id: "cliente-1",
+    creditor_id: "acreedor-1",
+    client,
+    creditor,
+    amount: 125000,
+    showItemAmount: true,
+    status: "pending",
+    payDate: "2026-01-01",
+    extraInfo: "Información adicional",
+  };
+  const items = [
+    {
+      id: "item-1",
+      billing_statement_id: "cuenta-1",
+      client_id: "cliente-1",
+      status: "added" as const,
+      desc: "Servicio de diseño",
+      amount: 125000,
+    },
+  ];
 
-  const pdf = await renderToBuffer(<BillingStatementPDF data={account} items={items} />);
+  const pdf = await renderToBuffer(
+    <BillingStatementPDF data={account} items={items} />,
+  );
   expect(pdf.subarray(0, 5).toString("ascii")).toBe("%PDF-");
   expect(pdf.subarray(-32).toString("ascii")).toContain("%%EOF");
   expect(pdf.length).toBeGreaterThan(1000);
@@ -25,7 +51,9 @@ it("genera un documento PDF real a partir de una cuenta y sus conceptos", async 
   const fragments: string[] = [];
   for (const stream of raw.matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
     try {
-      const content = inflateSync(Buffer.from(stream[1]!, "latin1")).toString("latin1");
+      const content = inflateSync(Buffer.from(stream[1]!, "latin1")).toString(
+        "latin1",
+      );
       for (const token of content.matchAll(/<([\da-fA-F]+)>/g)) {
         fragments.push(Buffer.from(token[1]!, "hex").toString("latin1"));
       }

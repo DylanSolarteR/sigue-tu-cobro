@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import SelectField from "@/components/dashboard/SelectField";
 
 import { useActionState, useEffect, useState } from "react";
@@ -41,6 +42,11 @@ function ActorFormContent({ kind, id }: ActorFormProps) {
   );
 
   useEffect(() => {
+    if (!state.message) return;
+    if (state.success) toast.success(state.message); else toast.error(state.message);
+  }, [state]);
+
+  useEffect(() => {
     if (!id) return;
     let active = true;
     const request = kind === "client" ? getClientById(id) : getCreditorById(id);
@@ -71,32 +77,32 @@ function ActorFormContent({ kind, id }: ActorFormProps) {
       >
         <div aria-hidden="true" className="space-y-6">
           <div className="space-y-3">
-            <div className="bg-base-300 h-6 w-48 max-w-full rounded" />
-            <div className="bg-base-300 h-4 w-72 max-w-full rounded" />
+            <div className="skeleton h-6 w-48 max-w-full rounded" />
+            <div className="skeleton h-4 w-72 max-w-full rounded" />
           </div>
-          <div className="bg-base-300 h-5 w-32 rounded" />
+          <div className="skeleton h-5 w-32 rounded" />
           <div className="space-y-2">
-            <div className="bg-base-300 h-4 w-32 rounded" />
-            <div className="bg-base-300 h-12 w-full rounded" />
+            <div className="skeleton h-4 w-32 rounded" />
+            <div className="skeleton h-12 w-full rounded" />
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             {Array.from({ length: 2 }, (_, index) => (
               <div key={index} className="space-y-2">
-                <div className="bg-base-300 h-4 w-36 max-w-full rounded" />
-                <div className="bg-base-300 h-12 w-full rounded" />
+                <div className="skeleton h-4 w-36 max-w-full rounded" />
+                <div className="skeleton h-12 w-full rounded" />
               </div>
             ))}
           </div>
           <div className="space-y-2">
-            <div className="bg-base-300 h-4 w-40 rounded" />
-            <div className="bg-base-300 h-12 w-full rounded" />
+            <div className="skeleton h-4 w-40 rounded" />
+            <div className="skeleton h-12 w-full rounded" />
           </div>
           <div className="border-stc-border space-y-3 border-t pt-6">
-            <div className="bg-base-300 h-5 w-24 rounded" />
-            <div className="bg-base-300 h-4 w-28 rounded" />
-            <div className="bg-base-300 h-12 w-full rounded" />
+            <div className="skeleton h-5 w-24 rounded" />
+            <div className="skeleton h-4 w-28 rounded" />
+            <div className="skeleton h-12 w-full rounded" />
           </div>
-          <div className="bg-base-300 h-12 w-full rounded sm:w-40" />
+          <div className="skeleton h-12 w-full rounded sm:w-40" />
         </div>
       </div>
     );

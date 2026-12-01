@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+import { FormSkeleton } from "@/components/dashboard/Skeleton";
 import SelectField from "@/components/dashboard/SelectField";
 
 import { useEffect, useEffectEvent, useState } from "react";
@@ -7,9 +9,7 @@ import {
   getBillingStatementDetails,
   saveBillingStatement,
 } from "@/actions/billing-statement.api";
-import {
-  updateBillingStatementItem,
-} from "@/actions/billing-statement.item.api";
+import { updateBillingStatementItem } from "@/actions/billing-statement.item.api";
 import { DatePicker } from "@/components/DatePicker";
 import MoneyInput from "@/components/dashboard/MoneyInput";
 import type {
@@ -23,12 +23,14 @@ import {
 
 export default function UpdateBillingStatementForm({
   id,
+  onSaved,
   onUpdated,
   onPdfInvalidated,
   onItemsRefreshing,
   onItemsRefreshed,
 }: {
   id: string;
+  onSaved?: () => void;
   onUpdated?: (account: billing_statement) => void;
   onPdfInvalidated?: () => void;
   onItemsRefreshing?: () => void;
@@ -55,6 +57,8 @@ export default function UpdateBillingStatementForm({
       if (!active) return;
       if (!result.success || !result.data) {
         setMessage(result.message);
+        if (result.success) toast.success(result.message);
+        else toast.error(result.message);
         setLoading(false);
         return;
       }
@@ -73,7 +77,12 @@ export default function UpdateBillingStatementForm({
       setExtraInfo(loadedAccount.extraInfo);
       setShowItemAmount(Boolean(loadedAccount.showItemAmount));
       setLoading(false);
-    })();
+    })().catch(() => {
+      if (active) {
+        setMessage("No se pudo cargar la cuenta. Intenta de nuevo.");
+        setLoading(false);
+      }
+    });
     return () => {
       active = false;
     };
@@ -87,31 +96,38 @@ export default function UpdateBillingStatementForm({
       return;
     }
     setSaving(true);
-    const result = await saveBillingStatement({
-      id,
-      status,
-      extraInfo,
-      payDate: civilDate.value,
-      showItemAmount,
-    });
-    setMessage(result.message);
-    if (result.success && account) {
-      const updated = {
-        ...account,
-        status,
+    try {
+      const result = await saveBillingStatement({
+        id,
+        ...(status !== account?.status ? { status } : {}),
         extraInfo,
         payDate: civilDate.value,
         showItemAmount,
-      };
-      setAccount(updated);
-      onUpdated?.(updated);
-      onPdfInvalidated?.();
+      });
+      setMessage(result.message);
+      if (result.success) toast.success(result.message);
+      else toast.error(result.message);
+      if (result.success && account) {
+        const fresh = await getBillingStatementDetails(id).catch(() => null);
+        if (fresh?.success && fresh.data) {
+          setAccount(fresh.data.account);
+          onUpdated?.(fresh.data.account);
+        }
+        onPdfInvalidated?.();
+        onSaved?.();
+      }
+    } catch {
+      setMessage("No se pudo guardar. Intenta de nuevo.");
+      toast.error("No se pudo guardar. Intenta de nuevo.");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   }
   async function editItem(itemId: string, desc: string, amount: number) {
     const result = await updateBillingStatementItem(itemId, desc, amount);
     setMessage(result.message);
+    if (result.success) toast.success(result.message);
+    else toast.error(result.message);
     if (result.success) {
       onItemsRefreshing?.();
       const details = await getBillingStatementDetails(id);
@@ -125,18 +141,7 @@ export default function UpdateBillingStatementForm({
       }
     }
   }
-  if (loading)
-    return (
-      <div
-        role="status"
-        aria-label="Cargando cuenta"
-        className="space-y-stc-group w-full"
-      >
-        <div className="skeleton rounded h-8 w-2/3" />
-        <div className="skeleton rounded h-32 w-full" />
-        <div className="skeleton rounded h-48 w-full" />
-      </div>
-    );
+  if (loading) return <FormSkeleton label="Cargando cuenta" />;
   if (!account) return <p role="alert">{message || "La cuenta no existe."}</p>;
 
   return (
@@ -145,7 +150,7 @@ export default function UpdateBillingStatementForm({
         Información de la cuenta de cobro
       </h2>
       {message && <p role="status">{message}</p>}
-      <div className="gap-stc-group flex w-full flex-col px-6">
+      <div className="gap-stc-group flex w-full min-w-0 flex-col">
         <section className="flex w-full flex-col gap-2">
           <h3 className="w-full text-lg font-semibold">Ítems de la cuenta</h3>
           {account.status === "paid" && (
@@ -169,13 +174,23 @@ export default function UpdateBillingStatementForm({
         </section>
         <form
           onSubmit={(event) => void save(event)}
-          className="gap-stc-group border-stc-border flex w-full flex-col rounded-2xl border sm:p-6"
+          className="gap-stc-group border-stc-border flex w-full flex-col rounded-2xl border p-4 sm:p-6"
         >
           <div className="flex w-full flex-col gap-2">
             <label htmlFor="statement-status" className="font-medium">
               Estado
             </label>
-            <SelectField id="statement-status" value={status} onChange={(value) => setStatus(value === "paid" ? "paid" : "pending")} options={[{ value: "pending", label: "Pendiente" }, { value: "paid", label: "Pagada" }]} />
+            <SelectField
+              id="statement-status"
+              value={status}
+              onChange={(value) =>
+                setStatus(value === "paid" ? "paid" : "pending")
+              }
+              options={[
+                { value: "pending", label: "Pendiente" },
+                { value: "paid", label: "Pagada" },
+              ]}
+            />
           </div>
           <p>Valor total: ${(account.amount ?? 0).toLocaleString("es-CO")}</p>
           <DatePicker date={date} setDate={setDate} />
@@ -244,8 +259,13 @@ function ItemEditor({
     }
     setSaving(true);
     setMessage("");
-    await onSave(item.id, description, value);
-    setSaving(false);
+    try {
+      await onSave(item.id, description, value);
+    } catch {
+      setMessage("No se pudo guardar el ítem. Intenta de nuevo.");
+    } finally {
+      setSaving(false);
+    }
   }
   return (
     <form
@@ -261,7 +281,7 @@ function ItemEditor({
           id={`desc-${item.id}`}
           value={description}
           disabled={disabled || saving}
-          maxLength={200}
+          maxLength={150}
           required
           onChange={(event) => setDescription(event.target.value)}
         />

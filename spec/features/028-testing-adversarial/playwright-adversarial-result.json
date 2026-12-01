@@ -1,0 +1,308 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "src/app/tests/e2e/adversarial.spec.ts",
+      "--project=desktop",
+      "--reporter=json"
+    ],
+    "configFile": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\playwright.config.ts",
+    "rootDir": "C:/Dev/SigueTuCobro/sigue-tu-cobro/.worktrees/juicio/src/app/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Dev/SigueTuCobro/sigue-tu-cobro/.worktrees/juicio/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "C:/Dev/SigueTuCobro/sigue-tu-cobro/.worktrees/juicio/src/app/tests/e2e",
+        "testIgnore": [
+          "**/harness/**"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Dev/SigueTuCobro/sigue-tu-cobro/.worktrees/juicio/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "mobile",
+        "name": "mobile",
+        "testDir": "C:/Dev/SigueTuCobro/sigue-tu-cobro/.worktrees/juicio/src/app/tests/e2e",
+        "testIgnore": [
+          "**/harness/**"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "desktop",
+        "testDir": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e",
+        "snapshotDir": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e",
+        "testIgnore": "**/harness/**",
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3123",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure",
+          "acceptDownloads": true,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.18 Safari/537.36",
+          "viewport": {
+            "width": 1440,
+            "height": 1000
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node scripts/e2e-server.mjs",
+      "url": "http://127.0.0.1:3123",
+      "timeout": 240000,
+      "reuseExistingServer": false,
+      "stdout": "pipe"
+    }
+  },
+  "suites": [
+    {
+      "title": "adversarial.spec.ts",
+      "file": "adversarial.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "guardar solo notas en una pestaña antigua no revierte el pago de otra",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 2532,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"p\u001b[7maid\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"p\u001b[7mending\u001b[27m\"\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"p\u001b[7maid\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"p\u001b[7mending\u001b[27m\"\u001b[39m\n    at C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e\\adversarial.spec.ts:16:94",
+                    "location": {
+                      "file": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e\\adversarial.spec.ts",
+                      "column": 94,
+                      "line": 16
+                    },
+                    "snippet": " \u001b[90m 14 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m\"Guardar cambios\"\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 15 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m\"Guardar cambios\"\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m }))\u001b[33m.\u001b[39mtoBeEnabled()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 16 |\u001b[39m   expect((\u001b[36mawait\u001b[39m control(request))\u001b[33m.\u001b[39maccounts\u001b[33m.\u001b[39mfind((entry) \u001b[33m=>\u001b[39m entry\u001b[33m.\u001b[39mid \u001b[33m===\u001b[39m account\u001b[33m.\u001b[39mid)\u001b[33m?.\u001b[39mstatus)\u001b[33m.\u001b[39mtoBe(\u001b[32m\"paid\"\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 17 |\u001b[39m   \u001b[36mawait\u001b[39m otherTab\u001b[33m.\u001b[39mclose()\u001b[33m;\u001b[39m\n \u001b[90m 18 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 19 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e\\adversarial.spec.ts",
+                        "column": 94,
+                        "line": 16
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"p\u001b[7maid\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"p\u001b[7mending\u001b[27m\"\u001b[39m\n\n  14 |   await page.getByRole(\"button\", { name: \"Guardar cambios\", exact: true }).click();\n  15 |   await expect(page.getByRole(\"button\", { name: \"Guardar cambios\", exact: true })).toBeEnabled();\n> 16 |   expect((await control(request)).accounts.find((entry) => entry.id === account.id)?.status).toBe(\"paid\");\n     |                                                                                              ^\n  17 |   await otherTab.close();\n  18 | });\n  19 |\n    at C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e\\adversarial.spec.ts:16:94"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T01:51:46.492Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\test-results\\adversarial-guardar-solo-n-03b8e-no-revierte-el-pago-de-otra-desktop\\test-failed-2.png"
+                    },
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\test-results\\adversarial-guardar-solo-n-03b8e-no-revierte-el-pago-de-otra-desktop\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\test-results\\adversarial-guardar-solo-n-03b8e-no-revierte-el-pago-de-otra-desktop\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\test-results\\adversarial-guardar-solo-n-03b8e-no-revierte-el-pago-de-otra-desktop\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e\\adversarial.spec.ts",
+                    "column": 94,
+                    "line": 16
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "c8623cf54f8234f94483-e846a6a75ccaa6e5e7ee",
+          "file": "adversarial.spec.ts",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "title": "un rechazo de red libera el editor de ítems y permite reintentar",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop",
+              "projectName": "desktop",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 3250,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeEnabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Guardar ítem', exact: true })\nExpected: enabled\nReceived: disabled\nTimeout:  2000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeEnabled\" getByRole('button', { name: 'Guardar ítem', exact: true }) with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Guardar ítem', exact: true })\u001b[22m\n\u001b[2m    20 × locator resolved to <button disabled type=\"submit\" class=\"btn btn-primary btn-sm w-full rounded-xl border sm:w-fit\">Guardar ítem</button>\u001b[22m\n\u001b[2m       - unexpected value \"disabled\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeEnabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Guardar ítem', exact: true })\nExpected: enabled\nReceived: disabled\nTimeout:  2000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeEnabled\" getByRole('button', { name: 'Guardar ítem', exact: true }) with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Guardar ítem', exact: true })\u001b[22m\n\u001b[2m    20 × locator resolved to <button disabled type=\"submit\" class=\"btn btn-primary btn-sm w-full rounded-xl border sm:w-fit\">Guardar ítem</button>\u001b[22m\n\u001b[2m       - unexpected value \"disabled\"\u001b[22m\n\n    at C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e\\adversarial.spec.ts:30:22",
+                    "location": {
+                      "file": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e\\adversarial.spec.ts",
+                      "column": 22,
+                      "line": 30
+                    },
+                    "snippet": " \u001b[90m 28 |\u001b[39m   \u001b[36mconst\u001b[39m save \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"button\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m\"Guardar ítem\"\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 29 |\u001b[39m   \u001b[36mawait\u001b[39m save\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 30 |\u001b[39m   \u001b[36mawait\u001b[39m expect(save)\u001b[33m.\u001b[39mtoBeEnabled({ timeout\u001b[33m:\u001b[39m \u001b[35m2000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 31 |\u001b[39m   \u001b[36mawait\u001b[39m expect(description)\u001b[33m.\u001b[39mtoHaveValue(\u001b[32m\"Borrador antes de perder conexión\"\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 32 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 33 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e\\adversarial.spec.ts",
+                        "column": 22,
+                        "line": 30
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeEnabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Guardar ítem', exact: true })\nExpected: enabled\nReceived: disabled\nTimeout:  2000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeEnabled\" getByRole('button', { name: 'Guardar ítem', exact: true }) with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Guardar ítem', exact: true })\u001b[22m\n\u001b[2m    20 × locator resolved to <button disabled type=\"submit\" class=\"btn btn-primary btn-sm w-full rounded-xl border sm:w-fit\">Guardar ítem</button>\u001b[22m\n\u001b[2m       - unexpected value \"disabled\"\u001b[22m\n\n\n  28 |   const save = page.getByRole(\"button\", { name: \"Guardar ítem\", exact: true });\n  29 |   await save.click();\n> 30 |   await expect(save).toBeEnabled({ timeout: 2000 });\n     |                      ^\n  31 |   await expect(description).toHaveValue(\"Borrador antes de perder conexión\");\n  32 | });\n  33 |\n    at C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e\\adversarial.spec.ts:30:22"
+                    },
+                    {
+                      "location": {
+                        "file": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e\\fixtures.ts",
+                        "column": 20,
+                        "line": 28
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"Failed to fetch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n   at fixtures.ts:28\n\n  26 |     page.on(\"pageerror\", (error) => errors.push(error.message));\n  27 |     await use();\n> 28 |     expect(errors).toEqual([]);\n     |                    ^\n  29 |   }, { auto: true }],\n  30 | });\n  31 | export { expect };\n    at Object.base.extend.seed.auto (C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e\\fixtures.ts:28:20)"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-01T01:51:50.637Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\test-results\\adversarial-un-rechazo-de--70e27--ítems-y-permite-reintentar-desktop\\test-failed-1.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\test-results\\adversarial-un-rechazo-de--70e27--ítems-y-permite-reintentar-desktop\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\test-results\\adversarial-un-rechazo-de--70e27--ítems-y-permite-reintentar-desktop\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "C:\\Dev\\SigueTuCobro\\sigue-tu-cobro\\.worktrees\\juicio\\src\\app\\tests\\e2e\\adversarial.spec.ts",
+                    "column": 22,
+                    "line": 30
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "c8623cf54f8234f94483-9be559bd89bef7cc3c0b",
+          "file": "adversarial.spec.ts",
+          "line": 20,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T01:51:43.122Z",
+    "duration": 11403.992,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

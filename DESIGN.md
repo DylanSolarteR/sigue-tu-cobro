@@ -125,7 +125,7 @@ La dirección acordada es usar capas con sombras suaves frecuentes. Hoy las supe
 
 La escala observada va de esquinas suaves a redondeadas: `0.5rem` en acciones de portada, `0.75rem` en varios botones y navegación, y `1rem` en campos y filas de cuentas. Las etiquetas de estado son de forma píldora y tienen relleno interior.
 
-Los bordes deben ser finos y no superar `2px` (`border-2`).
+Los bordes deben ser finos y no superar `1px` (`border`).
 
 ## Motion
 
@@ -140,7 +140,7 @@ Priorizar una acción principal reconocible y opciones secundarias discretas. Us
 La dirección deseada para las entradas es un fondo transparente con borde fino visible y etiquetas; mantener suficiente contraste sobre la superficie contenedora. El campo monetario muestra `$`, usa teclado numérico, separa miles con puntos y comunica caracteres inválidos. Los selectores personalizados comparten el tratamiento de los campos; ofrecen búsqueda para clientes y acreedores y navegación por teclado. Los campos conservan su fondo al enfocarse y destacan el borde sin outlines; el indicador debe ser visible también al navegar con teclado. El calendario propio presenta mes, navegación y días seleccionables; el foco y los nombres accesibles forman parte del control.
 
 ### Cuentas y selección
-Las cuentas aparecen como filas redondeadas expandibles. La selección cambia superficie y borde, y añade un punto luminoso con estado accesible. En pantallas táctiles se admite la pulsación sostenida; en escritorio y teclado existe un control de selección.
+Las cuentas aparecen como filas redondeadas expandibles. La selección cambia superficie y borde, y añade un punto luminoso con estado accesible. El clic o toque selecciona; el boton Editar de cada fila expande el editor. Existe un control accesible de seleccion para teclado.
 
 ### Navegación
 La opción activa se distingue por superficie y texto. En móvil, el menú se abre desde una barra compacta y se cierra con Escape; mantener nombres claros y foco visible.
@@ -167,3 +167,11 @@ Cada barra es una navegación accesible cuyo nombre identifica entidad y posici�
 - **Don't** volver invisibles los campos sobre el fondo ni eliminar el foco visible.
 - **Don't** llenar las tarjetas de tonos verdes que compitan entre sí.
 - **Don't** añadir textos decorativos sobre cada título ni representar una fecha prevista como fecha efectiva de pago.
+
+
+### Navegacion movil y carga (027)
+
+La barra movil flota arriba con cuatro destinos visibles y un menu de perfil/configuracion. El area segura y un espacio reservado evitan tapar el contenido. Los skeletons usan tokens comunes y composiciones por superficie (tablas, tarjetas, conceptos, cuentas y formularios); respetan movimiento reducido.
+
+
+Actualizacion 029: todo borde de interfaz tiene maximo 1px, incluidos botones y foco. La edicion de cuenta tiene padding de 1rem en movil y se cierra al guardar correctamente. La accion de crear cuenta se ubica al pie de los pendientes, junto al resumen de cantidad/total, con boton de ancho completo en movil.

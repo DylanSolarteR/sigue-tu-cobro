@@ -53,3 +53,9 @@ describe("acciones de cuentas", () => {
     expect((await deleteBillingstatement("b1")).success).toBe(false);
   });
 });
+
+it.each([true, false])("persiste showItemAmount=%s al crear", async (showItemAmount) => {
+  mocks.createStatement.mockResolvedValue("b1");
+  await createBillingStatement({ client_id: "c1", creditor_id: "a1", payDate: "2026-01-01", item_ids: ["i1"], showItemAmount });
+  expect(mocks.createStatement).toHaveBeenCalledWith(expect.objectContaining({ showItemAmount }));
+});

@@ -1,6 +1,6 @@
 "use client";
 import { Download } from "lucide-react";
-import { getBillingStatementItems } from "@/actions/billing-statement.item.api";
+import { getBillingStatementDetails } from "@/actions/billing-statement.api";
 import {
   Page,
   Text,
@@ -127,7 +127,7 @@ export const BillingStatementPDF: React.FC<{
               : ""}
           </Text>
           <Text style={styles.amount}>
-            La suma de ${data.amount?.toLocaleString('es-CO')} (
+            La suma de ${data.amount?.toLocaleString("es-CO")} (
             {convertirNumeroALetras(data.amount!)}).
           </Text>
         </View>
@@ -141,9 +141,7 @@ export const BillingStatementPDF: React.FC<{
                 item.desc && (
                   <View style={styles.row} key={item.id}>
                     <Text style={styles.bulletpoint}>{"•   "}</Text>
-                    <Text style={styles.description}>
-                      {item.desc}
-                    </Text>
+                    <Text style={styles.description}>{item.desc}</Text>
                     {data.showItemAmount && (
                       <Text style={styles.amountColumn}>
                         ${item.amount?.toLocaleString("es-CO")}
@@ -166,11 +164,7 @@ export const BillingStatementPDF: React.FC<{
         <View style={styles.signatureSection}>
           <View style={styles.signatureLine} />
           <Text>{data.creditor.name}</Text>
-          <Text>
-            {data.creditor.docType +
-              ": " +
-              data.creditor.docNumber}
-          </Text>
+          <Text>{data.creditor.docType + ": " + data.creditor.docNumber}</Text>
           <Text>
             {data.creditor.telephone && data.creditor.telephone.length > 0
               ? "Teléfono: " + data.creditor.telephone
@@ -193,12 +187,17 @@ const DownloadPDFButton = ({ data }: { data: billing_statement }) => {
     setMessage("");
     try {
       // Fetch and render only on demand; lists must not generate every PDF on mount.
-      const result = await getBillingStatementItems(data.id);
+      const result = await getBillingStatementDetails(data.id);
       if (!result.success || !result.data) {
         setMessage("No se pudo preparar el PDF.");
         return;
       }
-      const blob = await pdf(<BillingStatementPDF data={data} items={result.data} />).toBlob();
+      const blob = await pdf(
+        <BillingStatementPDF
+          data={result.data.account}
+          items={result.data.items}
+        />,
+      ).toBlob();
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -215,13 +214,26 @@ const DownloadPDFButton = ({ data }: { data: billing_statement }) => {
     }
   }
 
-  if (!data.id || !date.ok) return <span role="status">No se pudo preparar el PDF: cuenta o fecha no válida.</span>;
-  return <div className="flex flex-col gap-2">
-    <button type="button" onClick={() => void download()} disabled={preparing} aria-label={preparing ? "Preparando PDF" : "Descargar PDF"} className="flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-transparent outline-none hover:bg-stc-hover focus-visible:border-stc-focus disabled:cursor-wait disabled:opacity-50">
-      <Download size={24} aria-hidden="true" />
-    </button>
-    {message && <span role="status">{message}</span>}
-  </div>;
+  if (!data.id || !date.ok)
+    return (
+      <span role="status">
+        No se pudo preparar el PDF: cuenta o fecha no válida.
+      </span>
+    );
+  return (
+    <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        onClick={() => void download()}
+        disabled={preparing}
+        aria-label={preparing ? "Preparando PDF" : "Descargar PDF"}
+        className="hover:bg-stc-hover focus-visible:border-stc-focus flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-transparent outline-none disabled:cursor-wait disabled:opacity-50"
+      >
+        <Download size={24} aria-hidden="true" />
+      </button>
+      {message && <span role="status">{message}</span>}
+    </div>
+  );
 };
 
 export default DownloadPDFButton;
