@@ -33,3 +33,10 @@ En cada implementación se actualizarán este índice, el README y las listas hi
 - [008 · Despliegue](../features/008-despliegue-revision/spec.md): a cargo del usuario.
 
 [001 · Datos y acceso](../features/001-datos-y-acceso/spec.md) y las listas retrospectivas conservan criterios sobre servicios reales e historial que no deben marcarse como verificados solo por pasar mocks. Las exclusiones anteriores se distinguen de los pendientes de implementación.
+
+
+## Etapas 026-028
+
+- 026: flujo y notificaciones integrado; 245 tests, check, build y E2E de cuenta.
+- 027: cargas y navegacion implementadas; validaciones en sus tareas.
+- 028: revision adversarial final pendiente; no corregir produccion durante juicio.

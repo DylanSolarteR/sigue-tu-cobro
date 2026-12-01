@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Edit, Trash } from "lucide-react";
+import { ActorListSkeleton } from "@/components/dashboard/Skeleton";
 import { toast } from "sonner";
 import { deleteClientById, deleteCreditorById, getClients, getCreditors } from "@/actions/actor.api";
 import type { Actor } from "@/types/actor";
@@ -47,25 +48,7 @@ function ActorListContent({ kind, cards = false }: ActorListProps) {
     finally { setDeleting(null); }
   }
 
-  if (loading) return (
-    <div role="status" aria-label={`Cargando ${section}`} className="w-full space-y-4">
-      <div aria-hidden="true" className="overflow-hidden rounded-box border border-base-300 bg-base-100">
-        <div className="hidden gap-6 border-b border-base-300 p-4 md:grid md:grid-cols-5">
-          {Array.from({ length: 5 }, (_, index) => <div key={index} className="h-4 w-24 max-w-full rounded bg-base-300" />)}
-        </div>
-        {Array.from({ length: 3 }, (_, index) => (
-          <div key={index} className="grid gap-3 border-b border-base-300 p-4 last:border-0 md:grid-cols-5 md:items-center md:gap-6">
-            <div className="h-5 w-40 max-w-full rounded bg-base-300" />
-            <div className="h-4 w-36 max-w-full rounded bg-base-300" />
-            <div className="h-4 w-28 max-w-full rounded bg-base-300" />
-            <div className="h-4 w-28 max-w-full rounded bg-base-300" />
-            <div className="h-11 w-24 rounded bg-base-300" />
-          </div>
-        ))}
-      </div>
-      <div aria-hidden="true" className="ml-auto h-11 w-56 max-w-full rounded bg-base-300" />
-    </div>
-  );
+  if (loading) return <ActorListSkeleton label={`Cargando ${section}`} cards={cards} />;
   if (error) return <p role="alert" className="alert alert-error">No se pudieron cargar los {section}.</p>;
 
   const pageCount = Math.max(1, Math.ceil(actors.length / PAGE_SIZE));

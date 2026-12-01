@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingItemsSkeleton } from "@/components/dashboard/Skeleton";
 import SelectField from "@/components/dashboard/SelectField";
 import ItemPagination, { ITEM_PAGE_SIZE } from "@/components/dashboard/ItemPagination";
 
@@ -43,7 +44,7 @@ export default function ItemsManager({ clients }: { clients: Actor[] }) {
     setItems(result.data ?? []);
     setLoadFailed(!result.success);
     if (!result.success) setMessage(result.message);
-    if (result.success) toast.success(result.message); else toast.error(result.message);
+    if (!result.success) toast.error(result.message);
     setLoading(false);
   }
 
@@ -194,14 +195,7 @@ export default function ItemsManager({ clients }: { clients: Actor[] }) {
               Selecciona un cliente para ver sus ítems pendientes.
             </p>
           ) : loading ? (
-            <div
-              role="status"
-              aria-label="Cargando items pendientes"
-              className="space-y-2"
-            >
-              <div className="skeleton rounded h-32 w-full" />
-              <div className="skeleton rounded h-32 w-full" />
-            </div>
+            <PendingItemsSkeleton label="Cargando items pendientes" />
           ) : loadFailed ? (
             <button
               className={buttonClass}

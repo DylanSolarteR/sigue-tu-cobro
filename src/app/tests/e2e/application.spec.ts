@@ -15,7 +15,7 @@ test("acceso simulado, navegación y configuración adaptable", async ({ page, c
   expect(Math.abs(widths[0]! - widths[1]!)).toBeLessThan(2);
   await noOverflow(page);
   const menu = page.getByRole("button", { name: "Abrir menú" });
-  if (await menu.isVisible()) { await menu.click(); await page.getByRole("navigation", { name: "Navegación móvil" }).getByRole("link", { name: "Directorio" }).click(); }
+  if (await menu.isVisible()) { await page.getByRole("navigation", { name: "Accesos del panel" }).getByRole("link", { name: "Directorio" }).click(); }
   else await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Directorio" }).click();
   await expect(page.getByRole("heading", { name: "Directorio", exact: true })).toBeVisible();
 });
@@ -26,14 +26,14 @@ for (const kind of ["cliente", "acreedor"]) test(`crea, edita y elimina un ${kin
   await select(page, "Tipo de documento", "Cédula de ciudadanía");
   await page.getByLabel("Número de documento").fill("123456789");
   await page.getByRole("button", { name: `Crear ${kind}`, exact: true }).click();
-  await expect(page.getByText(new RegExp(`${kind} creado`, "i"))).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]").getByText(new RegExp(`${kind} creado`, "i"))).toBeVisible();
   const data = await control(request);
   const record = data.actors.find((entry) => entry.name === `Nuevo ${kind} E2E`)!;
   expect(record).toBeTruthy();
   await page.goto(`/dashboard/${kind === "cliente" ? "clientes" : "acreedores"}/editar/${record.id}`);
   await page.getByLabel("Nombre completo").fill(`${kind} actualizado E2E`);
   await page.getByRole("button", { name: new RegExp(`Actualizar ${kind}`) }).click();
-  await expect(page.getByText(new RegExp(`${kind} actualizado`, "i"))).toBeVisible();
+  await expect(page.locator("[data-sonner-toast]").getByText(new RegExp(`${kind} actualizado`, "i"))).toBeVisible();
   await page.goto("/dashboard/directorio");
   // Clients are paginated; the new entry is on the last page.
   if (kind === "cliente") {
@@ -172,17 +172,34 @@ test("selectores accesibles mediante teclado", async ({ page }) => {
   await expect(page.getByRole("button", { name: /Concepto pendiente 0001/ })).toBeVisible();
 });
 
-test("selección táctil por pulsación sostenida", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "La pulsación sostenida corresponde a la vista táctil.");
+test("selecciona al tocar y solo expande con Editar", async ({ page }) => {
   await page.goto("/dashboard/cuentas-cobro");
   const row = page.getByRole("list", { name: "Cuentas de cobro" }).locator(":scope > li").first();
-  await row.scrollIntoViewIfNeeded();
-  const box = await row.boundingBox();
-  expect(box).toBeTruthy();
-  const session = await page.context().newCDPSession(page);
-  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box!.x + 25, y: box!.y + 100 }] });
-  await page.waitForTimeout(700); // Exercise the actual 600 ms long-press threshold.
-  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await row.locator("h2 button").click();
   await expect(page.getByText("1 seleccionadas", { exact: true })).toBeVisible();
-  await session.detach();
+  await expect(row.locator("[data-billing-editor]")).toHaveCount(0);
+  await row.getByRole("button", { name: /^Editar cuenta/ }).click();
+  await expect(row.locator("[data-billing-editor]")).toBeVisible();
+});
+
+test("acceso contextual desde items y barra flotante", async ({ page }, testInfo) => {
+  await page.goto("/dashboard/items");
+  await select(page, "Cliente", CLIENT);
+  const create = page.getByRole("link", { name: "Crear cuenta de cobro", exact: true });
+  await expect(create).toBeVisible();
+  await create.click();
+  await expect(page).toHaveURL(/client_id=/);
+  await expect(page.getByRole("combobox", { name: "Cliente", exact: true })).toContainText(CLIENT);
+  await expect(page.getByRole("button", { name: "Crear cuenta de cobro", exact: true })).toBeDisabled();
+  await page.screenshot({ path: testInfo.outputPath("crear-contextual.png"), fullPage: true });
+  if (testInfo.project.name === "mobile") {
+    const nav = page.getByRole("navigation", { name: "Accesos del panel" });
+    await expect(nav).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    expect(await nav.evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(30);
+    await nav.getByRole("link", { name: "Cuentas", exact: true }).click();
+    await expect(page).toHaveURL(/cuentas-cobro$/);
+    await page.screenshot({ path: testInfo.outputPath("cuentas-movil.png"), fullPage: true });
+  }
+  await noOverflow(page);
 });

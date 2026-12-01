@@ -1,9 +1,10 @@
 "use client";
 
+import { BillingListSkeleton } from "@/components/dashboard/Skeleton";
 import SelectField from "@/components/dashboard/SelectField";
 
 import { useEffect, useState } from "react";
-import { ChevronDown, Trash } from "lucide-react";
+import { Trash } from "lucide-react";
 import { ICON_ACTION_CLASS } from "@/components/dashboard/action-styles";
 import { PaginatedList } from "@/components/dashboard/Pagination";
 import DateField from "@/components/dashboard/DateField";
@@ -194,18 +195,7 @@ export default function ListBillingStatements() {
     setBusy(false);
   }
 
-  if (loading)
-    return (
-      <div
-        role="status"
-        aria-label="Cargando cuentas"
-        className="space-y-stc-group"
-      >
-        <div className="skeleton rounded h-12 w-full" />
-        <div className="skeleton rounded h-36 w-full" />
-        <div className="skeleton rounded h-36 w-full" />
-      </div>
-    );
+  if (loading) return <BillingListSkeleton />;
   if (error)
     return (
       <p role="alert" className="alert alert-error">
@@ -390,11 +380,7 @@ export default function ListBillingStatements() {
                         <span className="wrap-break-words">
                           {account.client.name}
                         </span>
-                        <ChevronDown
-                          size={18}
-                          aria-hidden="true"
-                          className={`shrink-0 ${isOpen ? "rotate-180" : ""}`}
-                        />
+
                       </button>
                     </h2>
                     <p className="text-base-content/70 wrap-break-words text-stc-label mt-1">

@@ -1,4 +1,5 @@
 import CreateBillingStatementForm from "@/components/dashboard/billing-statements/CreateBillingStatementForm";
+import { FormSkeleton } from "@/components/dashboard/Skeleton";
 import Link from "next/link";
 import { Suspense } from "react";
 async function CrearCuentaCobro({ searchParams }: { searchParams?: Promise<{ client_id?: string | string[] }> }) {
@@ -25,15 +26,7 @@ async function CrearCuentaCobro({ searchParams }: { searchParams?: Promise<{ cli
       <section className="bg-stc-surface w-full min-w-0 rounded-2xl p-4 sm:p-6">
         <Suspense
           fallback={
-            <div
-              role="status"
-              aria-label="Cargando formulario de cuenta"
-              className="w-full space-y-4"
-            >
-              <div className="skeleton rounded-xl h-8 w-2/3" />
-              <div className="skeleton rounded-xl h-12 w-full" />
-              <div className="skeleton rounded-xl h-48 w-full" />
-            </div>
+            <FormSkeleton label="Cargando formulario de cuenta" />
           }
         >
           <CreateBillingStatementForm initialClientId={initialClientId} />

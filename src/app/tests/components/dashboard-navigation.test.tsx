@@ -13,7 +13,7 @@ describe("navegación del panel", () => {
     const expected = ["Resumen", "Ítems", "Cuentas de cobro", "Directorio", "Configuración"];
     expect(within(screen.getByRole("navigation", { name: "Navegación principal" })).getAllByRole("link").map((link) => link.textContent)).toEqual(expected);
     fireEvent.click(screen.getByRole("button", { name: "Abrir menú" }));
-    expect(within(screen.getByRole("navigation", { name: "Navegación móvil" })).getAllByRole("link").map((link) => link.textContent)).toEqual(expected);
+    expect(within(screen.getByRole("navigation", { name: "Navegación móvil" })).getAllByRole("link").map((link) => link.textContent)).toEqual([expected[4]]);
   });
   it("indica la sección activa también en sus páginas hijas", () => {
     render(<SidebarDashboard />);
@@ -32,4 +32,11 @@ describe("navegación del panel", () => {
     expect(screen.getByRole("button", { name: "Abrir menú" }).getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Abrir menú" }));
   });
+});
+
+it("muestra accesos directos sin abrir el menu", () => {
+ render(<SidebarDashboard />);
+ const nav = screen.getByRole("navigation", { name: "Accesos del panel" });
+ expect(within(nav).getAllByRole("link")).toHaveLength(4);
+ expect(within(nav).getByRole("link", { name: "Cuentas" }).getAttribute("aria-current")).toBe("page");
 });

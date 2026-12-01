@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { toast } from "sonner";
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 import ItemsManager from "../../../components/dashboard/billing-statements/ItemsManager";
 
 const actions = vi.hoisted(() => ({
@@ -191,4 +193,11 @@ it("ofrece crear cuenta con el cliente del listado incluso sin pendientes", asyn
   expect(screen.queryByRole("link", { name: "Crear cuenta de cobro" })).toBeNull();
   selectClient();
   expect((await screen.findByRole("link", { name: "Crear cuenta de cobro" })).getAttribute("href")).toBe("/dashboard/cuentas-cobro/crear?client_id=c1");
+});
+
+it("no anuncia cargar pendientes como una operacion de escritura", async () => {
+ render(<ItemsManager clients={[{ id: "c1", name: "Cliente A", docType: "CC", docNumber: "12345" }]} />);
+ selectClient();
+ await waitFor(() => expect(actions.list).toHaveBeenCalledWith("c1"));
+ expect(toast.success).not.toHaveBeenCalled();
 });

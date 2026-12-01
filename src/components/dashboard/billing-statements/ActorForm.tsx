@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingItemsSkeleton } from "@/components/dashboard/Skeleton";
 import SelectField from "@/components/dashboard/SelectField";
 import ItemPagination, { ITEM_PAGE_SIZE } from "@/components/dashboard/ItemPagination";
 
@@ -139,14 +140,7 @@ export default function ActorForm({
             Selecciona un cliente para ver sus ítems.
           </p>
         ) : loading ? (
-          <div
-            role="status"
-            aria-label="Cargando conceptos pendientes"
-            className="space-y-3"
-          >
-            <div className="skeleton rounded h-12 w-full" />
-            <div className="skeleton rounded h-12 w-full" />
-          </div>
+          <PendingItemsSkeleton label="Cargando conceptos pendientes" />
         ) : loadFailed ? (
           <button
             type="button"

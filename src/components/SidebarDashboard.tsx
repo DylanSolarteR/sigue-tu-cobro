@@ -14,15 +14,15 @@ const NAVIGATION = [
   { href: "/dashboard/config", title: "Configuración", icon: Settings },
 ];
 
-function NavigationLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
+function NavigationLinks({ pathname, onNavigate, settingsOnly = false }: { pathname: string; onNavigate?: () => void; settingsOnly?: boolean }) {
   return (
     <ul className="space-y-1">
-      {NAVIGATION.map(({ href, title, icon: Icon }) => {
+      {NAVIGATION.filter((item) => !settingsOnly || item.href === "/dashboard/config").map(({ href, title, icon: Icon }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`) || (href === "/dashboard/directorio" && (pathname.startsWith("/dashboard/clientes") || pathname.startsWith("/dashboard/acreedores")));
         return (
           <li key={href}>
             <Link href={href} onClick={onNavigate} aria-current={active ? "page" : undefined}
-              className={`flex min-h-11 items-center gap-3 rounded-xl px-4 py-3 text-stc-label font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#75d4b6] ${active ? "bg-[#143d34] text-white" : "text-[#c1ccc8] hover:bg-[#172a25] hover:text-white"}`}>
+              className={`flex min-h-11 items-center gap-3 rounded-xl px-4 py-3 text-stc-label font-medium transition-colors border border-transparent focus-visible:border-stc-focus focus-visible:outline-none ${active ? "bg-[#143d34] text-white" : "text-[#c1ccc8] hover:bg-[#172a25] hover:text-white"}`}>
               <Icon size={19} aria-hidden="true" /><span>{title}</span>
             </Link>
           </li>
@@ -53,15 +53,20 @@ export default function SidebarDashboard() {
         <div className="border-t border-[#263c35] px-5 py-5"><Profile /></div>
       </aside>
 
-      <div className="border-b border-[#263c35] bg-[#0d1d19] lg:hidden">
-        <div className="flex min-h-16 items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/dashboard/resumen" className="text-base font-semibold text-white">SigueTuCobro<span className="text-[#75d4b6]">.</span></Link>
-          <button ref={menuButton} type="button" aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} aria-controls="mobile-dashboard-navigation" onClick={() => setOpen((value) => !value)} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-[#172a25] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#75d4b6]">
+      <div className="stc-mobile-nav-space lg:hidden"><div className="stc-mobile-nav border border-stc-border bg-stc-surface text-stc-text">
+        <div className="flex min-h-16 items-center gap-1 p-1">
+          <nav aria-label="Accesos del panel" className="min-w-0 flex-1">
+            <ul className="grid grid-cols-4 gap-1">{NAVIGATION.filter((item) => item.href !== "/dashboard/config").map(({ href, title, icon: Icon }) => {
+              const active = pathname === href || pathname.startsWith(`${href}/`) || (href === "/dashboard/directorio" && (pathname.startsWith("/dashboard/clientes") || pathname.startsWith("/dashboard/acreedores")));
+              return <li key={href}><Link href={href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined} className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-xs focus-visible:border-stc-focus focus-visible:bg-stc-hover focus-visible:outline-none ${active ? "border-stc-accent bg-stc-hover font-semibold" : "border-transparent"}`}><Icon size={18} aria-hidden="true" /><span>{href === "/dashboard/cuentas-cobro" ? "Cuentas" : title}</span></Link></li>;
+            })}</ul>
+          </nav>
+          <button ref={menuButton} type="button" aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} aria-controls="mobile-dashboard-navigation" onClick={() => setOpen((value) => !value)} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-[#172a25] border border-transparent focus-visible:border-stc-focus focus-visible:outline-none">
             {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
         </div>
-        {open && <nav id="mobile-dashboard-navigation" aria-label="Navegación móvil" onKeyDown={(event) => { if (event.key === "Escape") { setOpen(false); menuButton.current?.focus(); } }} className="border-t border-[#263c35] px-3 pb-5 pt-3"><NavigationLinks pathname={pathname} onNavigate={() => setOpen(false)} /><div className="px-4 pt-5"><Profile /></div></nav>}
-      </div>
+        {open && <nav id="mobile-dashboard-navigation" aria-label="Navegación móvil" onKeyDown={(event) => { if (event.key === "Escape") { setOpen(false); menuButton.current?.focus(); } }} className="border-t border-[#263c35] px-3 pb-5 pt-3"><NavigationLinks pathname={pathname} settingsOnly onNavigate={() => setOpen(false)} /><div className="px-4 pt-5"><Profile /></div></nav>}
+      </div></div>
     </>
   );
 }

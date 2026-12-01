@@ -9,3 +9,6 @@ Las especificaciones iniciales 001–010 se reconstruyeron retrospectivamente de
 - La paginación uniforme está implementada y validada en [024](features/024-paginacion-uniforme/spec.md); la evidencia E2E, check, build y revisión visual está en sus tareas.
 - El README de producto y puesta en marcha se actualizó y revisó en [025](features/025-readme-produccion/spec.md), con el origen del proyecto y su guía de uso y ejecución.
 - Para trabajo futuro: especificar, planificar, desglosar tareas, implementar con TDD y actualizar el roadmap conforme a `spec_template/README.md`.
+
+- 026: flujo contextual de cuentas, seleccion y notificaciones.
+- 027: carga compartida, navegacion movil y auditoria web moderna.

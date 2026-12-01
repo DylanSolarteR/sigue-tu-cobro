@@ -1,6 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
+import { FormSkeleton } from "@/components/dashboard/Skeleton";
 import SelectField from "@/components/dashboard/SelectField";
 
 import { useEffect, useEffectEvent, useState } from "react";
@@ -129,18 +130,7 @@ export default function UpdateBillingStatementForm({
       }
     }
   }
-  if (loading)
-    return (
-      <div
-        role="status"
-        aria-label="Cargando cuenta"
-        className="space-y-stc-group w-full"
-      >
-        <div className="skeleton rounded h-8 w-2/3" />
-        <div className="skeleton rounded h-32 w-full" />
-        <div className="skeleton rounded h-48 w-full" />
-      </div>
-    );
+  if (loading) return <FormSkeleton label="Cargando cuenta" />;
   if (!account) return <p role="alert">{message || "La cuenta no existe."}</p>;
 
   return (
