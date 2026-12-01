@@ -3,8 +3,9 @@
 import SelectField from "@/components/dashboard/SelectField";
 import ItemPagination, { ITEM_PAGE_SIZE } from "@/components/dashboard/ItemPagination";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { createBillingStatement } from "@/actions/billing-statement.api";
 import { getPendingItemsByClient } from "@/actions/billing-statement.item.api";
@@ -15,8 +16,10 @@ import { calendarDateToCivil } from "@/lib/billing-date";
 
 export default function ActorForm({
   clientsList,
+  initialClientId = "",
   creditorsList,
 }: {
+  initialClientId?: string;
   clientsList: Actor[];
   creditorsList: Actor[];
 }) {
@@ -27,11 +30,20 @@ export default function ActorForm({
   const [date, setDate] = useState(new Date());
   const [items, setItems] = useState<billing_statement_item[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(initialClientId && !clientsList.some((actor) => actor.id === initialClientId) ? "El cliente solicitado no est\u00e1 disponible. Selecciona otro cliente." : "");
   const [loading, setLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const sequence = useRef(0);
+  const initialized = useRef(false);
+  const [showItemAmount, setShowItemAmount] = useState(true);
+  useEffect(() => {
+    if (initialized.current) return;
+    initialized.current = true;
+    if (!initialClientId) return;
+    if (!clientsList.some((actor) => actor.id === initialClientId)) return;
+    void changeClient(initialClientId);
+  }, [initialClientId, clientsList]);
 
   async function changeClient(clientId: string) {
     setClient(clientId);
@@ -63,18 +75,23 @@ export default function ActorForm({
       );
       return;
     }
+    if (saving) return;
     setSaving(true);
     setMessage("");
+    try {
     const result = await createBillingStatement({
       client_id: client,
       creditor_id: creditor,
       payDate: civilDate.value,
       item_ids: selected,
+      showItemAmount,
     });
-    if (result.success && result.data)
-      router.push(`/dashboard/cuentas-cobro/editar/${result.data.id}`);
-    else setMessage(result.message);
-    setSaving(false);
+    if (result.success && result.data) {
+      toast.success("Cuenta de cobro creada.");
+      router.push("/dashboard/cuentas-cobro");
+    } else { setMessage(result.message); toast.error(result.message); }
+    } catch { setMessage("No se pudo crear la cuenta."); toast.error("No se pudo crear la cuenta."); }
+    finally { setSaving(false); }
   }
 
   const safePage = Math.min(page, Math.max(0, Math.ceil(items.length / ITEM_PAGE_SIZE) - 1));
@@ -191,6 +208,10 @@ export default function ActorForm({
           </strong>
         </p>
       </fieldset>
+      <label className="flex min-h-11 items-center gap-3">
+        <input type="checkbox" className="checkbox checkbox-primary" checked={showItemAmount} disabled={saving} onChange={(event) => setShowItemAmount(event.target.checked)} />
+        Mostrar el valor de cada &#237;tem en el PDF
+      </label>
       {message && (
         <p role="alert" className="alert alert-error text-sm">
           {message}

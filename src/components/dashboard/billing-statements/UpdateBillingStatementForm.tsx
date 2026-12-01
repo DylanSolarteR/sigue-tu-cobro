@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import SelectField from "@/components/dashboard/SelectField";
 
 import { useEffect, useEffectEvent, useState } from "react";
@@ -55,6 +56,7 @@ export default function UpdateBillingStatementForm({
       if (!active) return;
       if (!result.success || !result.data) {
         setMessage(result.message);
+    if (result.success) toast.success(result.message); else toast.error(result.message);
         setLoading(false);
         return;
       }
@@ -95,6 +97,7 @@ export default function UpdateBillingStatementForm({
       showItemAmount,
     });
     setMessage(result.message);
+    if (result.success) toast.success(result.message); else toast.error(result.message);
     if (result.success && account) {
       const updated = {
         ...account,
@@ -112,6 +115,7 @@ export default function UpdateBillingStatementForm({
   async function editItem(itemId: string, desc: string, amount: number) {
     const result = await updateBillingStatementItem(itemId, desc, amount);
     setMessage(result.message);
+    if (result.success) toast.success(result.message); else toast.error(result.message);
     if (result.success) {
       onItemsRefreshing?.();
       const details = await getBillingStatementDetails(id);

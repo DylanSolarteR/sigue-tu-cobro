@@ -185,3 +185,10 @@ it("pagina muchos conceptos y permite acceder al último", async () => {
   expect(screen.queryByRole("button", { name: /Concepto 1 / })).toBeNull();
   expect(screen.getByRole("button", { name: "Página 2" }).getAttribute("aria-current")).toBe("page");
 });
+
+it("ofrece crear cuenta con el cliente del listado incluso sin pendientes", async () => {
+  render(<ItemsManager clients={[{ id: "c1", name: "Cliente A", docType: "CC", docNumber: "12345" }]} />);
+  expect(screen.queryByRole("link", { name: "Crear cuenta de cobro" })).toBeNull();
+  selectClient();
+  expect((await screen.findByRole("link", { name: "Crear cuenta de cobro" })).getAttribute("href")).toBe("/dashboard/cuentas-cobro/crear?client_id=c1");
+});

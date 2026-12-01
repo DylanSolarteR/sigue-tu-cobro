@@ -5,6 +5,7 @@ import ItemPagination, { ITEM_PAGE_SIZE } from "@/components/dashboard/ItemPagin
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { ChevronDown } from "lucide-react";
 import MoneyInput from "@/components/dashboard/MoneyInput";
 import {
@@ -42,6 +43,7 @@ export default function ItemsManager({ clients }: { clients: Actor[] }) {
     setItems(result.data ?? []);
     setLoadFailed(!result.success);
     if (!result.success) setMessage(result.message);
+    if (result.success) toast.success(result.message); else toast.error(result.message);
     setLoading(false);
   }
 
@@ -62,6 +64,7 @@ export default function ItemsManager({ clients }: { clients: Actor[] }) {
     setSaving(true);
     const result = await createPendingItem(client, description, Number(amount));
     setMessage(result.message);
+    if (result.success) toast.success(result.message); else toast.error(result.message);
     if (result.success) {
       setDescription("");
       setAmount("");
@@ -87,6 +90,7 @@ export default function ItemsManager({ clients }: { clients: Actor[] }) {
         <p className="text-stc-label text-stc-muted mt-2 max-w-2xl leading-6">
           Registra los conceptos que después incluirás en una cuenta de cobro.
         </p>
+
       </header>
 
       <div className="bg-stc-surface grid items-start gap-8 rounded-2xl px-4 py-6 sm:px-6 sm:py-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
@@ -164,6 +168,7 @@ export default function ItemsManager({ clients }: { clients: Actor[] }) {
         <section aria-live="polite" className="space-y-stc-group border-stc-border bg-stc-bg min-w-0 rounded-2xl border p-4 sm:p-6 lg:col-start-2 lg:row-start-2">
           <div>
             <h2 className="text-lg font-semibold">Pendientes del cliente</h2>
+        {client && <Link href={`/dashboard/cuentas-cobro/crear?client_id=${encodeURIComponent(client)}`} className="btn mt-4 min-h-11 rounded-xl">Crear cuenta de cobro</Link>}
             <p className="text-stc-label text-stc-muted mt-1 leading-6">
               Consulta, edita o elimina los conceptos pendientes.
             </p>
@@ -267,6 +272,7 @@ function PendingItem({
       value,
     );
     setMessage(result.message);
+    if (result.success) toast.success(result.message); else toast.error(result.message);
     if (result.success) await onChange();
     setBusy(false);
   }
@@ -275,6 +281,7 @@ function PendingItem({
     setBusy(true);
     const result = await deleteBillingStatementItem(item.id);
     setMessage(result.message);
+    if (result.success) toast.success(result.message); else toast.error(result.message);
     if (result.success) await onChange();
     setBusy(false);
     setConfirming(false);

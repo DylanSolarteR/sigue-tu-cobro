@@ -1,7 +1,9 @@
 import CreateBillingStatementForm from "@/components/dashboard/billing-statements/CreateBillingStatementForm";
 import Link from "next/link";
 import { Suspense } from "react";
-function CrearCuentaCobro() {
+async function CrearCuentaCobro({ searchParams }: { searchParams?: Promise<{ client_id?: string | string[] }> }) {
+  const query = await searchParams;
+  const initialClientId = typeof query?.client_id === "string" ? query.client_id : "";
   return (
     <>
       <section className="bg-stc-surface flex w-full flex-col items-start justify-between gap-5 rounded-2xl p-4 sm:flex-row sm:items-end sm:p-6">
@@ -34,7 +36,7 @@ function CrearCuentaCobro() {
             </div>
           }
         >
-          <CreateBillingStatementForm />
+          <CreateBillingStatementForm initialClientId={initialClientId} />
         </Suspense>
       </section>
     </>

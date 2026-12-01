@@ -82,11 +82,12 @@ test("genera una cuenta desde pendientes, edita sus datos y descarga un PDF real
   await select(page, "Acreedor", "Acreedor de prueba");
   await page.getByRole("checkbox").first().check();
   await page.getByRole("button", { name: "Crear cuenta de cobro", exact: true }).click();
-  await expect(page).toHaveURL(/\/editar\//);
-  const id = page.url().split("/").pop()!;
+  await expect(page).toHaveURL(/\/dashboard\/cuentas-cobro$/);
+  const id = (await control(request)).accounts[0]!.id!;
+  await page.getByRole("button", { name: `Editar cuenta de ${CLIENT}` }).first().click();
   await page.getByLabel("Información adicional").fill("Observacion del PDF E2E");
   await page.getByRole("button", { name: "Guardar cambios", exact: true }).click();
-  await expect(page.getByText("Cuenta actualizada.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Cuenta actualizada.", { exact: true }).first()).toBeVisible();
   await page.getByLabel("Descripción del ítem", { exact: true }).fill("Concepto editado E2E");
   await page.getByLabel("Valor del ítem", { exact: true }).fill("15000");
   await page.getByRole("button", { name: "Guardar ítem", exact: true }).click();

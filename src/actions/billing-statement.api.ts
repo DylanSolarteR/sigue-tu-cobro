@@ -8,6 +8,7 @@ import { billingDateSchema } from "@/lib/billing-date";
 
 const createSchema = z.object({
   client_id: z.string().min(1), creditor_id: z.string().min(1),
+  showItemAmount: z.boolean().default(true),
   payDate: billingDateSchema, item_ids: z.array(z.string().min(1)).min(1),
 });
 
@@ -43,7 +44,7 @@ export async function getBillingStatementDetails(id: string): Promise<ActionResp
   } catch { return { success: false, message: "No se pudieron obtener los detalles de la cuenta." }; }
 }
 
-export async function createBillingStatement(input: z.infer<typeof createSchema>): Promise<ActionResponse<{ id: string }>> {
+export async function createBillingStatement(input: z.input<typeof createSchema>): Promise<ActionResponse<{ id: string }>> {
   const result = createSchema.safeParse(input);
   if (!result.success) return { success: false, message: "Seleccione cliente, acreedor y al menos un ítem pendiente." };
   try {

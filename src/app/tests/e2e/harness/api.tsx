@@ -73,11 +73,11 @@ export const api = {
       totalAmount: () => call("stats", () => store().accounts.reduce((sum, entry) => sum + (entry.amount ?? 0), 0)),
     },
     mutations: {
-      create: (input: { client_id: string; creditor_id: string; item_ids: string[]; payDate: string }) => call("account.create", () => {
+      create: (input: { client_id: string; creditor_id: string; item_ids: string[]; payDate: string; showItemAmount?: boolean }) => call("account.create", () => {
         const selected = input.item_ids.map(item);
         if (selected.some((entry) => entry.client_id !== input.client_id || entry.status !== "pending")) throw new Error("Ítems no elegibles");
         const id = crypto.randomUUID();
-        store().accounts.unshift({ id, ...input, client: actor(input.client_id), creditor: actor(input.creditor_id), amount: selected.reduce((sum, entry) => sum + entry.amount, 0), status: "pending", extraInfo: "", showItemAmount: true, createdAt: "2026-11-11" });
+        store().accounts.unshift({ id, ...input, client: actor(input.client_id), creditor: actor(input.creditor_id), amount: selected.reduce((sum, entry) => sum + entry.amount, 0), status: "pending", extraInfo: "", showItemAmount: input.showItemAmount ?? true, createdAt: "2026-11-11" });
         for (const entry of selected) { entry.billing_statement_id = id; entry.status = "added"; }
         return id;
       }),

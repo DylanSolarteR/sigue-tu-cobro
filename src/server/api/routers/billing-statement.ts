@@ -147,6 +147,7 @@ export const billingStatementRouter = createTRPCRouter({
             creditor_id: z.string().nonempty({ message: "El Acreedor es requerido" }),
             payDate: billingDateSchema,
             item_ids: z.array(z.string().min(1)).min(1),
+            showItemAmount: z.boolean().default(true),
         })).mutation(async ({ ctx, input }) => {
             const owner = ctx.user.userId;
             return ctx.db.transaction(async (tx) => {
@@ -160,7 +161,7 @@ export const billingStatementRouter = createTRPCRouter({
                 const selection = validateSelection(items, input.item_ids, owner, input.client_id);
                 if (!selection.ok) throw new TRPCError({ code: "CONFLICT", message: selection.error });
                 const id = crypto.randomUUID();
-                await tx.insert(billing_statement).values({ id, ownerId: owner, client_id: input.client_id, creditor_id: input.creditor_id, payDate: input.payDate, amount: selection.value, status: "pending", showItemAmount: true, isActive: true });
+                await tx.insert(billing_statement).values({ id, ownerId: owner, client_id: input.client_id, creditor_id: input.creditor_id, payDate: input.payDate, amount: selection.value, status: "pending", showItemAmount: input.showItemAmount, isActive: true });
                 await tx.update(billing_statement_item).set({ billing_statement_id: id, status: "added", updatedAt: new Date().toISOString() }).where(and(eq(billing_statement_item.ownerId, owner), inArray(billing_statement_item.id, input.item_ids)));
                 return id;
             });

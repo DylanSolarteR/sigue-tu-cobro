@@ -2,7 +2,7 @@
 
 import SelectField from "@/components/dashboard/SelectField";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, Trash } from "lucide-react";
 import { ICON_ACTION_CLASS } from "@/components/dashboard/action-styles";
 import { PaginatedList } from "@/components/dashboard/Pagination";
@@ -23,7 +23,7 @@ import {
 import type { billing_statement } from "@/types/billing-statement";
 
 const PAGE_SIZE = 10;
-const HOLD_MS = 600;
+
 
 export default function ListBillingStatements() {
   const [accounts, setAccounts] = useState<billing_statement[]>([]);
@@ -40,10 +40,6 @@ export default function ListBillingStatements() {
   const [summary, setSummary] = useState("");
   const [pdfVersions, setPdfVersions] = useState<Record<string, number>>({});
   const [pdfBlocked, setPdfBlocked] = useState<string[]>([]);
-  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const held = useRef(false);
-
   useEffect(() => {
     let active = true;
     void getBillingStatements()
@@ -63,18 +59,6 @@ export default function ListBillingStatements() {
       active = false;
     };
   }, []);
-  useEffect(
-    () => () => {
-      if (hold.current) clearTimeout(hold.current);
-    },
-    [],
-  );
-
-  function cancelHold() {
-    if (hold.current) clearTimeout(hold.current);
-    hold.current = null;
-    touchStart.current = null;
-  }
   function toggle(id: string) {
     setSelected((current) =>
       current.includes(id)
@@ -205,6 +189,8 @@ export default function ListBillingStatements() {
     setSummary(
       `${succeeded.length} ${action === "paid" ? (succeeded.length === 1 ? "actualizada" : "actualizadas") : succeeded.length === 1 ? "eliminada" : "eliminadas"}; ${failed} ${failed === 1 ? "fallida" : "fallidas"}; ${omitted} ${omitted === 1 ? "omitida" : "omitidas"} por no ser elegibles. Las fallidas siguen seleccionadas para reintentar.`,
     );
+    if (failed) toast.error(`${succeeded.length} completadas; ${failed} fallidas; ${omitted} omitidas.`);
+    else toast.success(`${succeeded.length} completadas; ${omitted} omitidas.`);
     setBusy(false);
   }
 
@@ -375,47 +361,7 @@ export default function ListBillingStatements() {
               <li
                 key={id}
                 className={`space-y-stc-group rounded-2xl border p-4 sm:p-5 ${isSelected ? "bg-stc-bg/50 border-[var(--color-stc-accent)]" : "bg-stc-bg border-[var(--color-stc-divider)]"}`}
-                onPointerDown={(event) => {
-                  held.current = false;
-                  if (
-                    event.pointerType !== "touch" ||
-                    !id ||
-                    locked ||
-                    ((event.target as HTMLElement).closest(
-                      "button, a, input, select, textarea, [data-billing-editor]",
-                    ) &&
-                      !(event.target as HTMLElement).closest(
-                        "[data-billing-trigger]",
-                      ))
-                  )
-                    return;
-                  cancelHold();
-                  touchStart.current = { x: event.clientX, y: event.clientY };
-                  hold.current = setTimeout(() => {
-                    held.current = true;
-                    toggle(id);
-                    hold.current = null;
-                  }, HOLD_MS);
-                }}
-                onPointerMove={(event) => {
-                  if (
-                    touchStart.current &&
-                    (Math.abs(event.clientX - touchStart.current.x) > 10 ||
-                      Math.abs(event.clientY - touchStart.current.y) > 10)
-                  )
-                    cancelHold();
-                }}
-                onPointerUp={cancelHold}
-                onPointerCancel={cancelHold}
-                onContextMenu={(event) => {
-                  if (touchStart.current) event.preventDefault();
-                }}
                 onClick={(event) => {
-                  if (held.current) {
-                    held.current = false;
-                    event.preventDefault();
-                    return;
-                  }
                   if (
                     !id ||
                     busy ||
@@ -424,7 +370,7 @@ export default function ListBillingStatements() {
                     )
                   )
                     return;
-                  toggleEditor(id);
+                  if (!locked) toggle(id);
                 }}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -434,15 +380,11 @@ export default function ListBillingStatements() {
                         type="button"
                         data-billing-trigger
                         className="focus-visible:border-stc-focus focus-visible:bg-stc-field flex min-h-11 items-center gap-2 rounded-md border border-transparent text-left text-lg font-semibold focus-visible:outline-none"
-                        aria-label={`${isOpen ? "Cerrar cuenta de" : "Abrir cuenta de"} ${account.client.name}`}
-                        aria-expanded={isOpen}
+                        aria-label={`Seleccionar fila de ${account.client.name}`}
+                        aria-pressed={isSelected}
                         disabled={busy || !id}
                         onClick={() => {
-                          if (held.current) {
-                            held.current = false;
-                            return;
-                          }
-                          if (id) toggleEditor(id);
+                          if (id && !locked) toggle(id);
                         }}
                       >
                         <span className="wrap-break-words">
@@ -500,6 +442,7 @@ export default function ListBillingStatements() {
                   </div>
                 </dl>
                 <div className="border-base-300 flex flex-wrap items-center gap-2 border-t pt-4">
+                  <button type="button" className="btn min-h-11 rounded-xl" aria-label={`Editar cuenta de ${account.client.name}`} aria-expanded={isOpen} disabled={busy || !id} onClick={() => { if (id) toggleEditor(id); }}>{isOpen ? "Cerrar edici&#243;n" : "Editar"}</button>
                   {account.status === "pending" && (
                     <button
                       type="button"

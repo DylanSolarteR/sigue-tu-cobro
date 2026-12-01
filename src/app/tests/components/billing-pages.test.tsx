@@ -8,16 +8,14 @@ vi.mock("@/components/dashboard/billing-statements/CreateBillingStatementForm", 
 vi.mock("@/components/dashboard/billing-statements/UpdateBillingStatementForm", () => ({ default: ({ id }: { id: string }) => <p>Cuenta {id}</p> }));
 afterEach(cleanup);
 
-it("identifica la creacion y permite volver al listado", () => {
-  render(<CreatePage />);
+it("identifica la creacion y permite volver al listado", async () => {
+  render(await CreatePage({}));
   expect(screen.getByRole("heading", { level: 1, name: "Crear cuenta de cobro" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "Volver a cuentas de cobro" }).getAttribute("href")).toBe("/dashboard/cuentas-cobro");
   expect(screen.getByText("Formulario de creacion")).toBeTruthy();
 });
 
-it("identifica la edicion, conserva el identificador y permite volver al listado", async () => {
-  render(await EditPage({ params: Promise.resolve({ id: "b1" }) }));
-  expect(screen.getByRole("heading", { level: 1, name: "Editar cuenta de cobro" })).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Volver a cuentas de cobro" }).getAttribute("href")).toBe("/dashboard/cuentas-cobro");
-  expect(screen.getByText("Cuenta b1")).toBeTruthy();
+vi.mock("next/navigation", () => ({ redirect: (url: string) => { throw new Error(`redirect:${url}`); } }));
+it("redirige la antigua edición al listado", () => {
+  expect(() => EditPage({ params: Promise.resolve({ id: "b1" }) })).toThrow("redirect:/dashboard/cuentas-cobro");
 });

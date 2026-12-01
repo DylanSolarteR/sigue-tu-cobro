@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import SelectField from "@/components/dashboard/SelectField";
 
 import { useActionState, useEffect, useState } from "react";
@@ -39,6 +40,11 @@ function ActorFormContent({ kind, id }: ActorFormProps) {
     },
     INITIAL_STATE,
   );
+
+  useEffect(() => {
+    if (!state.message) return;
+    if (state.success) toast.success(state.message); else toast.error(state.message);
+  }, [state]);
 
   useEffect(() => {
     if (!id) return;
