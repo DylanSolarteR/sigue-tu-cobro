@@ -125,7 +125,7 @@ La dirección acordada es usar capas con sombras suaves frecuentes. Hoy las supe
 
 La escala observada va de esquinas suaves a redondeadas: `0.5rem` en acciones de portada, `0.75rem` en varios botones y navegación, y `1rem` en campos y filas de cuentas. Las etiquetas de estado son de forma píldora y tienen relleno interior.
 
-Los bordes deben ser finos y no superar `2px` (`border-2`).
+Los bordes deben ser finos y no superar `1px` (`border`).
 
 ## Motion
 
@@ -172,3 +172,6 @@ Cada barra es una navegación accesible cuyo nombre identifica entidad y posici�
 ### Navegacion movil y carga (027)
 
 La barra movil flota arriba con cuatro destinos visibles y un menu de perfil/configuracion. El area segura y un espacio reservado evitan tapar el contenido. Los skeletons usan tokens comunes y composiciones por superficie (tablas, tarjetas, conceptos, cuentas y formularios); respetan movimiento reducido.
+
+
+Actualizacion 029: todo borde de interfaz tiene maximo 1px, incluidos botones y foco. La edicion de cuenta tiene padding de 1rem en movil y se cierra al guardar correctamente. La accion de crear cuenta se ubica al pie de los pendientes, junto al resumen de cantidad/total, con boton de ancho completo en movil.

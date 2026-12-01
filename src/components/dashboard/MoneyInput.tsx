@@ -34,7 +34,13 @@ export default function MoneyInput({
           aria-describedby={error ? `${id}-error` : undefined}
           onChange={(event) => {
             const next = event.target.value;
-            if (!/^[\d.]*$/.test(next)) {
+            const input = event.nativeEvent as InputEvent;
+            const editingDigits =
+              input.inputType?.startsWith("delete") ||
+              (input.inputType === "insertText" &&
+                /^\d+$/.test(input.data ?? ""));
+            const valid = /^(?:\d+|\d{1,3}(?:\.\d{3})+)?$/.test(next);
+            if (!/^[\d.]*$/.test(next) || (!editingDigits && !valid)) {
               setError(true);
               return;
             }

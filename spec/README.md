@@ -12,3 +12,6 @@ Las especificaciones iniciales 001–010 se reconstruyeron retrospectivamente de
 
 - 026: flujo contextual de cuentas, seleccion y notificaciones.
 - 027: carga compartida, navegacion movil y auditoria web moderna.
+
+- [028: juicio adversarial](features/028-testing-adversarial/juicio.md): informes y reproducciones originales.
+- [029: correcciones y edicion](features/029-correcciones-y-edicion/spec.md): resolucion de regresiones y ajustes de UI.

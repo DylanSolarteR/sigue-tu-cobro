@@ -1,69 +1,114 @@
 export function convertirNumeroALetras(numero: number): string {
-    const unidades = ['', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
-    const decenas = ['', 'diez', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
-    const especiales = ['once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve'];
-    const centenas = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos'];
+  const unidades = [
+    "",
+    "un",
+    "dos",
+    "tres",
+    "cuatro",
+    "cinco",
+    "seis",
+    "siete",
+    "ocho",
+    "nueve",
+  ];
+  const decenas = [
+    "",
+    "diez",
+    "veinte",
+    "treinta",
+    "cuarenta",
+    "cincuenta",
+    "sesenta",
+    "setenta",
+    "ochenta",
+    "noventa",
+  ];
+  const especiales = [
+    "once",
+    "doce",
+    "trece",
+    "catorce",
+    "quince",
+    "dieciséis",
+    "diecisiete",
+    "dieciocho",
+    "diecinueve",
+  ];
+  const centenas = [
+    "",
+    "ciento",
+    "doscientos",
+    "trescientos",
+    "cuatrocientos",
+    "quinientos",
+    "seiscientos",
+    "setecientos",
+    "ochocientos",
+    "novecientos",
+  ];
 
-    if (numero === 0) return 'cero pesos';
-    if (numero === 1) return 'un peso';
+  if (numero === 0) return "cero pesos";
+  if (numero === 1) return "un peso";
 
-    function procesarMiles(n: number): string {
-        if (n === 0) return '';
-        if (n === 1) return 'mil ';
-        return `${convertirGrupo(n)}mil `;
+  function procesarMiles(n: number): string {
+    if (n === 0) return "";
+    if (n === 1) return "mil ";
+    return `${convertirGrupo(n)}mil `;
+  }
+
+  function procesarMillones(n: number): string {
+    if (n === 0) return "";
+    if (n === 1) return "un millón ";
+    if (n >= 1000)
+      return `${procesarMiles(Math.floor(n / 1000))}${convertirGrupo(n % 1000)}millones `;
+    return `${convertirGrupo(n)}millones `;
+  }
+
+  function convertirGrupo(n: number): string {
+    let resultado = "";
+
+    const centena = Math.floor(n / 100);
+    const decena = Math.floor((n % 100) / 10);
+    const unidad = n % 10;
+
+    if (centena > 0) {
+      if (centena === 1 && decena === 0 && unidad === 0) {
+        resultado += "cien ";
+      } else {
+        resultado += centenas[centena] + " ";
+      }
     }
 
-    function procesarMillones(n: number): string {
-        if (n === 0) return '';
-        if (n === 1) return 'un millón ';
-        return `${convertirGrupo(n)}millones `;
-    }
-
-    function convertirGrupo(n: number): string {
-        let resultado = '';
-
-        const centena = Math.floor(n / 100);
-        const decena = Math.floor((n % 100) / 10);
-        const unidad = n % 10;
-
-        if (centena > 0) {
-            if (centena === 1 && decena === 0 && unidad === 0) {
-                resultado += 'cien ';
-            } else {
-                resultado += centenas[centena] + ' ';
-            }
-        }
-
-        if (decena === 1 && unidad > 0) {
-            resultado += especiales[unidad - 1] + ' ';
+    if (decena === 1 && unidad > 0) {
+      resultado += especiales[unidad - 1] + " ";
+    } else {
+      if (decena > 0) {
+        if (unidad === 0) {
+          resultado += decenas[decena] + " ";
         } else {
-            if (decena > 0) {
-                if (unidad === 0) {
-                    resultado += decenas[decena] + ' ';
-                } else {
-                    resultado += (decena === 2 ? 'veinti' : decenas[decena] + ' y ');
-                }
-            }
-            if (unidad > 0 || (decena !== 1 && unidad === 0)) {
-                resultado += unidades[unidad] + ' ';
-            }
+          resultado += decena === 2 ? "veinti" : decenas[decena] + " y ";
         }
-
-        return resultado;
+      }
+      if (unidad > 0 || (decena !== 1 && unidad === 0)) {
+        resultado += unidades[unidad] + " ";
+      }
     }
 
-    const millones = Math.floor(numero / 1000000);
-    const miles = Math.floor((numero % 1000000) / 1000);
-    const resto = numero % 1000;
+    return resultado;
+  }
 
-    let resultado = '';
-    resultado += procesarMillones(millones);
-    resultado += procesarMiles(miles);
-    resultado += convertirGrupo(resto);
+  const millones = Math.floor(numero / 1000000);
+  const miles = Math.floor((numero % 1000000) / 1000);
+  const resto = numero % 1000;
 
-    // Eliminar espacios múltiples y trim
-    resultado = resultado.replace(/\s+/g, ' ').trim();
-    return resultado + ' pesos';
+  let resultado = "";
+  resultado += procesarMillones(millones);
+  resultado += procesarMiles(miles);
+  resultado += convertirGrupo(resto);
+
+  // Eliminar espacios múltiples y trim
+  resultado = resultado.replace(/\s+/g, " ").trim();
+  return resultado + " pesos";
 }
 
 // Tests

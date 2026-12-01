@@ -40,3 +40,6 @@ En cada implementación se actualizarán este índice, el README y las listas hi
 - 026: flujo y notificaciones integrado; 245 tests, check, build y E2E de cuenta.
 - 027: cargas y navegacion implementadas; validaciones en sus tareas.
 - 028: revision adversarial final pendiente; no corregir produccion durante juicio.
+
+- 028: revision adversarial completada; evidencia roja conservada.
+- 029: once defectos corregidos, tests reformulados y UI de edicion ajustada. Validacion detallada en la feature.
